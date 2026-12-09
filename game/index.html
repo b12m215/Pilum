@@ -265,7 +265,7 @@ const $=id=>document.getElementById(id);
 const OR='#F07F1E',CR='#F3F2EC';
 /* ---- Telegram Mini App ---- */
 const TG=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null;
-const BOT_LINK=''; // посилання на гру в Telegram, напр. https://t.me/pilum_school_bot/vorota
+const BOT_LINK='https://t.me/pilum_vorota_bot?startapp'; // посилання на гру в Telegram, напр. https://t.me/pilum_school_bot/vorota
 function vib(k){try{if(!TG||!TG.HapticFeedback)return;if(k==='ok')TG.HapticFeedback.impactOccurred('light');else if(k==='hit')TG.HapticFeedback.notificationOccurred('error');else TG.HapticFeedback.notificationOccurred('warning');}catch(e){}}
 if(TG){try{TG.ready();TG.expand();if(TG.disableVerticalSwipes)TG.disableVerticalSwipes();if(TG.setHeaderColor)TG.setHeaderColor('#141414');if(TG.setBackgroundColor)TG.setBackgroundColor('#141414');}catch(e){}
   document.getElementById('igLink').addEventListener('click',e=>{e.preventDefault();try{TG.openLink('https://www.instagram.com/pilum_school/')}catch(x){}});}
