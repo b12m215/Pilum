@@ -1,0 +1,787 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PILUM Ворота</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#141414;--or:#F07F1E;--cr:#F3F2EC;--mut:#b9b6ad}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--cr);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:none}
+.bar{display:flex;align-items:center;gap:12px;padding:10px max(3vw,16px,env(safe-area-inset-right,0px)) 10px max(3vw,16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.bar img{height:40px;width:auto}
+.nm{font-weight:900;letter-spacing:.3em;color:var(--or);font-size:18px;line-height:1}
+.tg{font-size:13px;color:var(--mut);margin-top:3px}
+.bar .sp{flex:1}
+.best{font:700 13px/1.2 "JetBrains Mono",monospace;color:var(--mut);text-align:right;white-space:nowrap}
+.best b{color:var(--or);font-size:16px}
+.wrap{flex:1;position:relative;margin:0 max(3vw,16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(3vw,16px,env(safe-area-inset-left,0px));border-radius:22px;overflow:hidden;border:3px solid #2a2a2a;box-shadow:0 0 0 1px #000 inset;background:#1d1b22}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,rgba(20,20,20,.25),rgba(20,20,20,.72))}
+.card{max-width:440px;width:100%;text-align:left}
+.card h1{font-weight:900;text-transform:uppercase;font-size:clamp(34px,7vw,56px);line-height:.92;letter-spacing:-.025em;margin:0 0 14px}
+.card h1 .blk{display:inline-block;background:var(--or);color:var(--ink);padding:2px 12px 6px;margin-left:-12px;transform:skewX(-6deg)}
+.card h1 .blk span{display:inline-block;transform:skewX(6deg)}
+.card p{margin:0 0 10px;color:#e6e4dc;font-size:16px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;color:var(--mut);margin:14px 0 18px}
+.keys b{color:var(--cr);white-space:nowrap}
+.btn{appearance:none;border:0;background:var(--or);color:var(--ink);font:900 17px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:16px 26px;border-radius:40px;cursor:pointer;min-height:48px}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:3px solid var(--cr);outline-offset:3px}
+.btn:active{transform:translateY(1px)}
+.res{display:flex;gap:26px;margin:6px 0 14px}
+.res div{font-size:13px;color:var(--mut)}
+.res b{display:block;font:900 44px/1 Inter,sans-serif;color:var(--cr);letter-spacing:-.02em}
+.res .o b{color:var(--or)}
+.rank{font-weight:900;text-transform:uppercase;color:var(--or);letter-spacing:.06em;font-size:18px;margin-bottom:6px}
+.cta{margin-top:16px;font-size:14px;color:var(--mut)}
+.cta a{color:var(--or);font-weight:700}
+.who{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;margin:0 0 14px}
+.who input,.who select{font:500 16px Inter,sans-serif;color:var(--cr);background:rgba(20,20,20,.7);border:2px solid #3a3a3a;border-radius:12px;padding:11px 12px;min-height:48px;width:100%}
+.who input:focus,.who select:focus{outline:none;border-color:var(--or)}
+.err{color:#ff8a6a;font-size:14px;margin:-6px 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ghost{appearance:none;background:transparent;border:2px solid #4a4a4a;color:var(--cr);font:700 15px/1 Inter,sans-serif;padding:14px 20px;border-radius:40px;cursor:pointer;min-height:48px}
+.ghost:hover{border-color:var(--or)}.ghost:focus-visible{outline:3px solid var(--cr);outline-offset:3px}
+.saved{font-size:14px;color:var(--mut);margin:-4px 0 12px;min-height:20px}
+#board{background:rgba(20,20,20,.9)}
+#board .card{max-width:560px;max-height:100%;display:flex;flex-direction:column}
+#board h1{font-size:clamp(30px,6vw,44px)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.tabs button{appearance:none;border:2px solid #3a3a3a;background:transparent;color:var(--mut);font:700 14px Inter,sans-serif;padding:8px 14px;border-radius:30px;cursor:pointer;min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--ink)}
+.lb{overflow:auto;flex:1;min-height:120px;margin:0 0 14px;border-top:1px solid #333}
+.lb table{width:100%;border-collapse:collapse;font-size:15px}
+.lb th{font-size:12px;color:var(--mut);font-weight:700;text-align:left;padding:8px 6px;position:sticky;top:0;background:#1d1b22}
+.lb td{padding:9px 6px;border-bottom:1px solid #2c2c2c;white-space:nowrap}
+.lb td.n{white-space:normal}
+.lb .r{text-align:right;font-variant-numeric:tabular-nums}
+.lb tr.me td{color:var(--or);font-weight:700}
+.lb .pos{color:var(--mut);width:2.2em}
+.empty{color:var(--mut);padding:18px 4px}
+.own{font-size:13px;color:var(--mut);margin:-6px 0 10px}
+#learn{background:rgba(20,20,20,.94);align-items:stretch}
+#learn .card{max-width:680px;max-height:100%;overflow:auto;margin:auto;padding-right:4px}
+#learn h1{font-size:clamp(30px,6vw,46px)}
+#learn h2{font:900 clamp(24px,5vw,34px)/1.05 Inter,sans-serif;text-transform:uppercase;margin:4px 0 14px;text-wrap:balance}
+.sub{color:var(--mut);font-size:15px;margin:0 0 14px}
+.meter{height:8px;background:#2c2c2c;border-radius:8px;overflow:hidden;margin:-4px 0 16px}.meter i{display:block;height:100%;background:var(--or)}
+.lessons{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.lessons button{appearance:none;width:100%;display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;background:#232129;border:2px solid #2f2d36;color:var(--cr);border-radius:14px;padding:12px 14px;cursor:pointer;font:700 16px Inter,sans-serif;min-height:56px}
+.lessons button:hover,.lessons button:focus-visible{border-color:var(--or);outline:none}
+.lessons .no{font:900 18px "JetBrains Mono",monospace;color:var(--or)}
+.lessons .st{font-size:13px;color:var(--mut);font-weight:500;white-space:nowrap}
+.lessons .ok .st{color:var(--or);font-weight:700}
+.lnum{font:700 13px "JetBrains Mono",monospace;color:var(--or)}
+.ltext{font-size:16px;color:#e6e4dc}
+.ltext p,.ltext ul,.ltext ol{margin:0 0 12px}.ltext ul,.ltext ol{padding-left:1.3em}.ltext li{margin:0 0 6px}
+.ltext b{color:var(--cr)}.ltext code{font:700 14px "JetBrains Mono",monospace;color:var(--or)}
+.ltext .note{border-left:4px solid var(--or);background:#232129;padding:10px 12px;border-radius:0 10px 10px 0;color:var(--cr)}
+.ltext .fig{display:block;width:100%;max-width:380px;height:auto;margin:4px 0 14px}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 12px}.cmp th,.cmp td{border-bottom:1px solid #333;padding:7px 6px;text-align:left;vertical-align:top}.cmp th{color:var(--or)}.cmp td:first-child{color:var(--mut)}
+.quiz{margin:18px 0 6px;padding:16px;background:#1f1d24;border-radius:16px;border:2px solid #2f2d36}
+.quiz h3{font:900 18px Inter,sans-serif;text-transform:uppercase;margin:0 0 12px;color:var(--or)}
+.qq{margin:0 0 16px}.qq p{margin:0 0 8px;font-weight:700}
+.qa{display:grid;gap:6px}
+.qa button{appearance:none;text-align:left;background:transparent;border:2px solid #3a3a3a;color:var(--cr);border-radius:12px;padding:10px 12px;font:500 15px Inter,sans-serif;cursor:pointer;min-height:44px}
+.qa button:hover{border-color:#777}.qa button.right{border-color:#4fbf6a;background:rgba(79,191,106,.14)}.qa button.wrong{border-color:#ff5a4a;background:rgba(255,90,74,.12)}
+.why{font-size:14px;color:var(--mut);margin:6px 0 0}
+.mis{margin:10px 0 14px;padding:12px 14px;border-radius:14px;background:var(--or);color:var(--ink)}
+.mis b{display:block;font:900 16px Inter,sans-serif;text-transform:uppercase}
+.quit{position:absolute;z-index:2;left:50%;top:clamp(54px,9vh,80px);transform:translateX(-50%);appearance:none;background:rgba(20,20,20,.7);color:var(--cr);border:2px solid #4a4a4a;border-radius:30px;padding:8px 16px;font:700 14px Inter,sans-serif;cursor:pointer;min-height:40px;white-space:nowrap}
+#video{background:#141414;padding:12px}
+.vcard{max-width:820px;width:100%;max-height:100%;display:flex;flex-direction:column;gap:10px}
+.vtop{display:flex;align-items:center;gap:10px}.vtop .lnum{flex:1}
+.vtop b{font:900 16px Inter,sans-serif;text-transform:uppercase;display:block;color:var(--cr)}
+.vx{appearance:none;background:transparent;border:2px solid #3a3a3a;color:var(--cr);border-radius:50%;width:44px;height:44px;font:700 18px Inter;cursor:pointer;flex:none}
+.stage{position:relative;aspect-ratio:16/10;max-height:calc(100% - 140px);width:100%;background:radial-gradient(120% 90% at 70% 10%,#3a2a30,#1d1b22 60%,#141414);border-radius:18px;overflow:hidden;border:2px solid #2a2a2a}
+.stage.paused *{animation-play-state:paused!important}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;padding:clamp(14px,3.5%,30px);gap:clamp(8px,2%,16px)}
+.vh{font:900 clamp(20px,4.2vw,36px)/1.05 Inter,sans-serif;text-transform:uppercase;color:var(--cr);animation:vin .5s both}
+.vart{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.vcap{font:500 clamp(14px,2.3vw,18px)/1.35 Inter,sans-serif;color:var(--cr);background:rgba(20,20,20,.75);border-left:4px solid var(--or);padding:8px 12px;border-radius:0 10px 10px 0;animation:vin .5s both;animation-delay:var(--cd,1.2s)}
+.a{animation:vin .55s both;animation-delay:var(--d,0s)}
+@keyframes vin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+.v-big{text-align:center}.v-big b{display:block;font:900 clamp(44px,11vw,104px)/.95 Inter,sans-serif;color:var(--or);letter-spacing:-.03em;animation:pop .7s both .2s}
+.v-big span{display:block;font:700 clamp(16px,3vw,24px) Inter,sans-serif;color:var(--cr);margin-top:10px;animation:vin .5s both .8s}
+.v-chain{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 4px}
+.v-node{background:#232129;border:2px solid var(--or);border-radius:12px;padding:clamp(6px,1.4vw,12px) clamp(8px,1.6vw,14px);font:700 clamp(13px,2.2vw,18px) Inter,sans-serif;color:var(--cr);white-space:nowrap}
+.v-arr{color:var(--or);font:900 clamp(16px,2.6vw,24px) Inter}
+.v-list{display:grid;gap:clamp(6px,1.4vw,12px);width:100%;max-width:560px;margin:0;padding:0;list-style:none}
+.v-list li{font:700 clamp(15px,2.6vw,22px)/1.25 Inter,sans-serif;color:var(--cr);padding-left:22px;position:relative}
+.v-list li::before{content:"";position:absolute;left:0;top:.45em;width:10px;height:10px;background:var(--or);border-radius:2px}
+.v-list.ck li::before{content:"✓";background:none;color:var(--or);top:0;font-weight:900;width:auto;height:auto}
+.v-vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:620px}
+.v-vs div{background:#232129;border-radius:14px;padding:clamp(10px,2vw,18px);border-top:5px solid var(--or)}
+.v-vs div+div{border-top-color:var(--cr)}
+.v-vs b{display:block;font:900 clamp(16px,3vw,26px) Inter,sans-serif;text-transform:uppercase;margin-bottom:8px}
+.v-vs span{display:block;font:500 clamp(13px,2.2vw,18px)/1.3 Inter,sans-serif;color:#e6e4dc;margin-top:4px}
+.v-svg{height:100%;max-height:100%;width:auto;max-width:100%}
+.spin{transform-box:fill-box;transform-origin:center;animation:sp 1.2s linear infinite}.spin.r{animation-direction:reverse}
+@keyframes sp{to{transform:rotate(360deg)}}
+.kl{transform-box:fill-box;animation:kl 5s ease-in-out infinite .6s}.kr{transform-box:fill-box;animation:kr 5s ease-in-out infinite 3s}
+@keyframes kl{0%,100%{transform:none}15%{transform:translateY(-34px)}30%{transform:translateY(24px)}45%{transform:none}60%{transform:translateX(-34px)}75%{transform:translateX(34px)}90%{transform:none}}
+@keyframes kr{0%,100%{transform:none}15%{transform:translateY(-34px)}30%{transform:translateY(34px)}45%{transform:none}60%{transform:translateX(-34px)}75%{transform:translateX(34px)}90%{transform:none}}
+.v-gate{position:relative;width:min(100%,420px);aspect-ratio:16/10}
+.v-gate i{position:absolute;left:50%;top:50%;border:solid var(--or);transform:translate(-50%,-50%)}
+.v-gate .g3{width:92%;height:120%;border-width:10px;opacity:.35;animation:vin .5s both .3s}
+.v-gate .g2{width:38%;height:50%;border-width:6px;margin-left:12%;animation:vin .5s both .9s,pulse 1s ease-in-out infinite 1.6s}
+.v-gate .g1{width:14%;height:18%;border-width:3px;margin-left:-14%;margin-top:-4%;opacity:.6;animation:vin .5s both 1.4s}
+.v-gate em{position:absolute;font:700 clamp(12px,2vw,16px) Inter;color:var(--cr);font-style:normal;white-space:nowrap}
+@keyframes pulse{50%{stroke:#F3F2EC}}
+.g-next{animation:vin .55s both .9s,pulse 1s ease-in-out infinite 1.6s}
+.v-osd{position:relative;width:min(100%,520px);aspect-ratio:16/9;border-radius:14px;background:linear-gradient(#3a2a30,#b0582a 62%,#2c2a22 62%,#16160f);border:3px solid #000}
+.v-osd span{position:absolute;font:700 clamp(12px,2.2vw,17px) "JetBrains Mono",monospace;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+.v-osd .lw{color:#ff5a4a;animation:vin .4s both var(--d),blink .8s steps(2) infinite 6s}
+@keyframes blink{50%{opacity:0}}
+.vbar{height:6px;background:#2c2c2c;border-radius:6px;overflow:hidden}.vbar i{display:block;height:100%;width:0;background:var(--or)}
+.vctl{display:flex;align-items:center;gap:8px}.vctl button{appearance:none;background:#232129;border:2px solid #3a3a3a;color:var(--cr);border-radius:12px;min-width:48px;height:44px;font:700 16px Inter;cursor:pointer}
+.vctl button:focus-visible,.vx:focus-visible{outline:3px solid var(--or)}
+.vctl span{margin-left:auto;font:700 13px "JetBrains Mono",monospace;color:var(--mut)}
+.vend{position:absolute;inset:0;background:rgba(20,20,20,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
+.vend b{font:900 clamp(22px,4vw,34px) Inter;text-transform:uppercase}
+.vbtn{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px}
+@media(max-width:600px){.stage{aspect-ratio:4/5}.v-vs{grid-template-columns:1fr}.v-chain .v-arr{display:none}}
+.wv{opacity:0;animation:wv 1.4s ease-out infinite both}@keyframes wv{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.kl2{transform-box:fill-box;animation:kj 2.4s ease-in-out infinite}.kr2{transform-box:fill-box;animation:kj 2.4s ease-in-out infinite .8s}
+@keyframes kj{0%,100%{transform:none}25%{transform:translate(0,-6px)}50%{transform:translate(6px,0)}75%{transform:translate(-5px,4px)}}
+.spin.slow{animation-duration:3s}
+.coil{opacity:.15;animation:coil 1.17s steps(1) infinite}@keyframes coil{0%{opacity:1}12%{opacity:.15}}
+.cell{transform-box:fill-box;transform-origin:bottom;animation:cell 1s ease-out both}@keyframes cell{from{transform:scaleY(0)}to{transform:none}}
+.tab{animation:tab 1.3s both}@keyframes tab{0%,100%{fill:#141414}10%,85%{fill:#F07F1E}}
+.exam{width:100%;margin:0 0 6px}.exq .btn{margin-top:12px}.exr{margin:20px 0}
+.tip{font-size:14px;color:var(--cr);background:#232129;border-radius:10px;padding:9px 12px;margin:0 0 12px}
+.tip::before{content:"Порада: ";color:var(--or);font-weight:700}
+@media(max-width:600px){.who{grid-template-columns:1fr}.lb .hide{display:none}}
+@media(max-width:600px){.bar img{height:34px}.tg{display:none}.wrap{border-radius:16px;margin-left:10px;margin-right:10px}.keys .dk{display:none}}
+@media(min-width:601px){.keys .mb{display:none}}
+</style>
+</head><body>
+<header class="bar">
+  <img src="logo.svg" alt="Емблема PILUM" width="21" height="40">
+  <div><div class="nm">PILUM</div><div class="tg">Школа FPV-пілотів · тренажер воріт</div></div>
+  <div class="sp"></div>
+  <div class="best">РЕКОРД<br><b id="bestTop">0</b></div>
+</header>
+<main class="wrap" id="wrap">
+  <button class="quit" id="quit" type="button" hidden>Завершити тренування</button>
+  <canvas id="cv" aria-label="Вид з FPV-окулярів"></canvas>
+  <div class="ov" id="start">
+    <div class="card">
+      <h1>Пролети<br><span class="blk"><span>крізь ворота</span></span></h1>
+      <p>Ти в окулярах пілота. Тримай дрон у центрі воріт, поки не сів акумулятор.</p>
+      <div class="keys">
+        <b class="dk">← → ↑ ↓</b><span class="dk">або WASD: вліво, вправо, вище, нижче</span>
+        <b class="mb">Палець</b><span class="mb">тягни будь-де по екрану, як стік пульта</span>
+        <b>+ ворота</b><span>заряд повертається, швидкість росте</span>
+        <b>Промах</b><span>мінус 25% заряду, зачепив раму мінус 35%</span>
+        <b>Далі</b><span>ворота меншають, починають рухатись, дме вітер</span>
+      </div>
+      <form class="who" id="who" autocomplete="off">
+        <input id="pname" maxlength="40" placeholder="Ім'я та прізвище" aria-label="Ім'я та прізвище">
+        <select id="pgroup" aria-label="Група">
+          <option value="Житомир">Група Житомир</option>
+          <option value="Бердичів">Група Бердичів</option>
+          <option value="Інструктори">Інструктори</option>
+          <option value="Гість">Гість</option>
+        </select>
+      </form>
+      <div class="err" id="nerr" hidden>Впиши ім'я, щоб потрапити в рейтинг.</div>
+      <div class="row"><button class="btn" id="go">Злітаємо</button><button class="ghost" id="learnBtn" type="button">Школа пілота</button><button class="ghost" id="lbBtn" type="button">Рейтинг</button></div>
+    </div>
+  </div>
+  <div class="ov" id="over" hidden>
+    <div class="card">
+      <div class="rank" id="rank">Новачок</div>
+      <h1>Посадка</h1>
+      <div class="res"><div class="o"><b id="rGates">0</b>воріт</div><div><b id="rTime">0:00</b>у повітрі</div><div><b id="rBest">0</b>рекорд</div></div>
+      <p id="rMsg">Ти вже тримаєш дрон краще, ніж учора.</p>
+      <div class="saved" id="saved"></div>
+      <p class="tip" id="rTip"></p>
+      <div class="row"><button class="btn" id="again">Ще раз</button><button class="ghost" id="share" type="button" hidden>Поділитися</button><button class="ghost" id="toLearn" type="button">Школа пілота</button><button class="ghost" id="lbBtn2" type="button">Рейтинг</button><button class="ghost" id="toMenu" type="button">Меню</button></div>
+      <div class="cta">Справжній перший політ разом з інструктором: <a id="igLink" href="https://www.instagram.com/pilum_school/" target="_blank" rel="noopener">@pilum_school</a></div>
+    </div>
+  </div>
+  <div class="ov" id="board" hidden>
+    <div class="card">
+      <h1>Рейтинг пілотів</h1>
+      <div class="tabs" id="tabs">
+        <button type="button" data-g="" aria-pressed="true">Усі</button>
+        <button type="button" data-g="Житомир" aria-pressed="false">Житомир</button>
+        <button type="button" data-g="Бердичів" aria-pressed="false">Бердичів</button>
+        <button type="button" data-g="Інструктори" aria-pressed="false">Інструктори</button>
+        <button type="button" data-g="Гість" aria-pressed="false">Гості</button>
+      </div>
+      <div class="lb" id="lb"><div class="empty">Завантажуємо результати…</div></div>
+      <div class="row"><button class="btn" id="lbBack" type="button">Назад</button></div>
+    </div>
+  </div>
+  <div class="ov" id="learn" hidden>
+    <div class="card">
+      <div id="lList">
+        <h1>Школа пілота</h1>
+        <p class="sub" id="lProg">Пройдено 0 з 10 уроків</p>
+        <div class="meter"><i id="lMeter" style="width:0"></i></div>
+        <button class="btn exam" id="exBtn" type="button">Підсумковий іспит · 20 питань</button>
+        <p class="sub" id="exBest"></p>
+        <ol class="lessons" id="lessons"></ol>
+        <div class="row"><button class="btn" id="lClose" type="button">Назад</button></div>
+      </div>
+      <div id="lExam" hidden>
+        <div class="lnum" id="exNum"></div>
+        <h2>Підсумковий іспит</h2>
+        <div class="meter"><i id="exMeter" style="width:0"></i></div>
+        <div id="exBox"></div>
+        <div class="row"><button class="ghost" id="exQuit" type="button">До уроків</button></div>
+      </div>
+      <div id="lView" hidden>
+        <div class="lnum" id="lNum">Урок 1</div>
+        <h2 id="lTitle"></h2>
+        <button class="btn vbtn" id="lVid" type="button">▶ Відеоурок</button>
+        <div class="ltext" id="lBody"></div>
+        <div class="quiz" id="lQuiz"></div>
+        <div class="mis" id="lMis" hidden><b id="lMisT"></b><span id="lMisD"></span></div>
+        <div class="row"><button class="btn" id="lTry" type="button" hidden>Тренуватись у грі</button><button class="ghost" id="lNext" type="button">Наступний урок</button><button class="ghost" id="lBack" type="button">Усі уроки</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="ov" id="video" hidden>
+    <div class="vcard">
+      <div class="vtop"><div class="lnum" id="vNum">Відеоурок 1</div><button class="vx" id="vClose" type="button" aria-label="Закрити відео">✕</button></div>
+      <div class="stage" id="stage"></div>
+      <div class="vbar"><i id="vProg"></i></div>
+      <div class="vctl"><button id="vPrev" type="button" aria-label="Попередня сцена">⏮</button><button id="vPlay" type="button" aria-label="Пауза">❚❚</button><button id="vNext" type="button" aria-label="Наступна сцена">⏭</button><span id="vTime">0:00 / 0:00</span></div>
+    </div>
+  </div>
+</main>
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap');
+const $=id=>document.getElementById(id);
+const OR='#F07F1E',CR='#F3F2EC';
+/* ---- Telegram Mini App ---- */
+const TG=(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)?Telegram.WebApp:null;
+const BOT_LINK=''; // посилання на гру в Telegram, напр. https://t.me/pilum_school_bot/vorota
+function vib(k){try{if(!TG||!TG.HapticFeedback)return;if(k==='ok')TG.HapticFeedback.impactOccurred('light');else if(k==='hit')TG.HapticFeedback.notificationOccurred('error');else TG.HapticFeedback.notificationOccurred('warning');}catch(e){}}
+if(TG){try{TG.ready();TG.expand();if(TG.disableVerticalSwipes)TG.disableVerticalSwipes();if(TG.setHeaderColor)TG.setHeaderColor('#141414');if(TG.setBackgroundColor)TG.setBackgroundColor('#141414');}catch(e){}
+  document.getElementById('igLink').addEventListener('click',e=>{e.preventDefault();try{TG.openLink('https://www.instagram.com/pilum_school/')}catch(x){}});}
+let W=0,H=0,DPR=1;
+function size(){DPR=Math.min(2,window.devicePixelRatio||1);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);}
+const ro=new ResizeObserver(()=>{size();if(state!=='play')draw();});
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let best=0;try{best=+localStorage.getItem('pilum_best')||0}catch(e){}
+$('bestTop').textContent=best;
+const RACE={race:true,speed:20,drain:true};let MODE=RACE;
+let state='menu',G;
+function reset(s){
+  seed=s||((Date.now()%100000)+1);
+  G={z:0,px:0,py:3,vx:0,vy:0,roll:0,speed:MODE.speed,bat:100,gates:[],trees:[],passed:0,t:0,next:0,msg:'',msgT:0,msgC:CR,shake:0,combo:0,gi:0,lastX:0,lastY:3};
+  for(let i=0;i<9;i++)addGate();
+  for(let i=0;i<70;i++)G.trees.push({x:(rnd()<.5?-1:1)*(11+rnd()*45),z:rnd()*260,h:5+rnd()*9,w:1.6+rnd()*2.2,t:rnd()});
+}
+function addGate(){
+  const i=G.gi++,R=MODE.race,sp=R?Math.max(15,26-i*.4):Math.max(19,30-i*.35),amp=R?Math.min(8,3+i*.25):Math.min(6.5,2.5+i*.18);
+  const x=cl(G.lastX+(rnd()*2-1)*amp,-8.5,8.5),y=cl(G.lastY+(rnd()*2-1)*(R?Math.min(3.2,1.2+i*.09):Math.min(2.6,1+i*.07)),1.4,7);
+  const z=(G.gates.length?G.gates[G.gates.length-1].z:30)+sp;
+  const gs=R?Math.max(1.02,1.45-i*.012):1.45,mv=R&&i>=10&&rnd()<Math.min(.6,.2+i*.012)?1.2+rnd()*Math.min(2.6,i*.06):0;
+  G.gates.push({x,x0:x,y,z,n:i+1,done:0,s:gs,mv,ph:rnd()*6.28});G.lastX=x;G.lastY=y;
+}
+const keys={};
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select')){if(e.key==='Enter'){e.preventDefault();$('go').click();}return;}if(state==='board'||state==='learn')return;if(e.target.tagName==='BUTTON'&&(e.key==='Enter'||e.key===' '))return;keys[e.key.toLowerCase()]=1;if(e.key.startsWith('Arrow')||e.key===' ')e.preventDefault();if((e.key===' '||e.key==='Enter')&&state!=='play'){e.preventDefault();(state==='over'?$('again'):$('go')).click();}});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;});
+let tp=null;
+cv.addEventListener('pointerdown',e=>{tp={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(tp&&e.pointerId===tp.id){tp.x=e.clientX;tp.y=e.clientY;}});
+const up=e=>{if(tp&&e.pointerId===tp.id)tp=null;};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function input(){
+  let ix=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0);
+  let iy=(keys.arrowup||keys.w?1:0)-(keys.arrowdown||keys.s?1:0);
+  if(tp){const r=Math.max(40,Math.min(W,H)*.12);ix=cl((tp.x-tp.ox)/r,-1,1);iy=cl(-(tp.y-tp.oy)/r,-1,1);}
+  return[ix,iy];
+}
+let ac=null;
+function beep(f,d,v){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=v||.04;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+function say(t,c){G.msg=t;G.msgT=1.1;G.msgC=c||CR;}
+function step(dt){
+  const [ix,iy]=input(),lat=9+G.speed*.12;
+  G.vx+=(ix*lat-G.vx)*Math.min(1,dt*5);G.vy+=(iy*lat*.7-G.vy)*Math.min(1,dt*5);
+  const wk=MODE.race?Math.min(3.2,Math.max(0,G.t-15)*.06):0;G.wx=wk*Math.sin(G.t*.37)*Math.sin(G.t*.91+1);
+  G.px=cl(G.px+(G.vx+G.wx)*dt,-11,11);
+  for(const g of G.gates)if(g.mv&&!g.done)g.x=cl(g.x0+Math.sin(G.t*1.3+g.ph)*g.mv,-10,10);G.py=cl(G.py+G.vy*dt,.6,8.5);
+  G.roll+=((-G.vx/lat)*.42-G.roll)*Math.min(1,dt*6);
+  G.z+=G.speed*dt;G.t+=dt;
+  if(MODE.drain)G.bat-=(MODE.race?2+G.speed*.05:1.5+G.speed*.045)*dt;
+  for(const g of G.gates){
+    if(!g.done&&g.z<=G.z){
+      g.done=1;const dx=Math.abs(g.x-G.px),dy=Math.abs(g.y-G.py);
+      if(dx<g.s-.13&&dy<g.s-.13){G.passed++;G.combo++;G.bat=Math.min(100,G.bat+(MODE.race?2.5:3.5));if(MODE.race)G.speed=Math.min(42,G.speed+.6);if(!MODE.race&&(MODE.streak?G.combo:G.passed)>=MODE.goal)G.win=1;say(G.combo>=5?'Серія '+G.combo+'!':'+1 ворота',OR);beep(660+Math.min(8,G.combo)*60,.12);vib('ok');}
+      else if(dx<g.s+.6&&dy<g.s+.6){if(MODE.drain)G.bat-=MODE.race?35:30;G.combo=0;G.shake=.5;say('Зачепив раму!','#ff5a4a');beep(110,.35,.07);vib('hit');}
+      else{if(MODE.drain)G.bat-=MODE.race?25:20;G.combo=0;say('Промах','#ff9a6a');beep(180,.2,.05);vib('miss');}
+    }
+  }
+  while(G.gates.length&&G.gates[0].z<G.z-2)G.gates.shift();
+  while(G.gates.length<9)addGate();
+  for(const t of G.trees)if(t.z<G.z+1){t.z+=260;t.x=(rnd()<.5?-1:1)*(11+rnd()*45);}
+  G.msgT-=dt;G.shake=Math.max(0,G.shake-dt);
+  if(G.win){end();return;}
+  if(G.bat<=0){G.bat=0;end();}
+}
+function proj(x,y,z,F,cx,cy){const d=z-G.z;if(d<.4)return null;const s=F/d;return{x:cx+(x-G.px)*s,y:cy-(y-G.py)*s,s,d};}
+function draw(){
+  const c=ctx;c.setTransform(DPR,0,0,DPR,0,0);
+  const F=Math.max(W,H)*.62,cx=W/2,cy=H*.46;
+  c.save();
+  if(G.shake>0)c.translate((rnd()-.5)*14*G.shake,(rnd()-.5)*14*G.shake);
+  c.translate(cx,cy);c.rotate(G.roll);c.translate(-cx,-cy);
+  const R=Math.hypot(W,H);
+  let sky=c.createLinearGradient(0,cy-H,0,cy);sky.addColorStop(0,'#15141c');sky.addColorStop(.62,'#3a2a30');sky.addColorStop(.9,'#b0582a');sky.addColorStop(1,'#f39a4e');
+  c.fillStyle=sky;c.fillRect(cx-R,cy-R,2*R,R);
+  c.fillStyle='rgba(255,190,120,.9)';c.beginPath();c.arc(cx+W*.22,cy-4,Math.min(W,H)*.05,Math.PI,0);c.fill();
+  let gr=c.createLinearGradient(0,cy,0,cy+H*.7);gr.addColorStop(0,'#4a3a2c');gr.addColorStop(.25,'#2c2a22');gr.addColorStop(1,'#16160f');
+  c.fillStyle=gr;c.fillRect(cx-R,cy,2*R,R);
+  c.strokeStyle='rgba(243,242,236,.07)';c.lineWidth=1;
+  const z0=Math.ceil(G.z/7)*7;
+  for(let k=0;k<40;k++){const d=z0+k*7-G.z;if(d<.5)continue;const y=cy+G.py*F/d;c.globalAlpha=Math.min(1,8/d);c.beginPath();c.moveTo(cx-R,y);c.lineTo(cx+R,y);c.stroke();}
+  c.globalAlpha=1;
+  for(let x=-60;x<=60;x+=5){const a=proj(x,0,G.z+1.2,F,cx,cy),b=proj(x,0,G.z+400,F,cx,cy);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();}
+  const objs=[];
+  for(const t of G.trees)objs.push({d:t.z-G.z,t});
+  for(const g of G.gates)objs.push({d:g.z-G.z,g});
+  objs.sort((a,b)=>b.d-a.d);
+  const tgt=G.gates.find(g=>!g.done);
+  for(const o of objs){
+    if(o.d<.5||o.d>250)continue;
+    const fog=cl(1-o.d/250,0,1);
+    if(o.t){const t=o.t,b=proj(t.x,0,t.z,F,cx,cy),tp2=proj(t.x,t.h,t.z,F,cx,cy);if(!b)continue;const w=t.w*b.s;
+      c.globalAlpha=.35+fog*.65;c.fillStyle=t.t<.5?'#121510':'#1b1d14';
+      c.beginPath();c.moveTo(b.x,tp2.y);c.quadraticCurveTo(b.x+w,b.y-(b.y-tp2.y)*.45,b.x+w*.25,b.y);c.lineTo(b.x-w*.25,b.y);c.quadraticCurveTo(b.x-w,b.y-(b.y-tp2.y)*.45,b.x,tp2.y);c.fill();
+    } else {const g=o.g,p=proj(g.x,g.y,g.z,F,cx,cy);if(!p)continue;
+      const O=(g.s+.4)*p.s,I=g.s*p.s,isT=g===tgt,gb=proj(g.x,0,g.z,F,cx,cy);
+      c.globalAlpha=(isT?1:.55)*(.25+fog*.75);
+      c.fillStyle='#2b2b2b';c.fillRect(p.x-O,p.y+O,O*.12,gb.y-p.y-O);c.fillRect(p.x+O-O*.12,p.y+O,O*.12,gb.y-p.y-O);
+      c.fillStyle=g.done?'#555':OR;c.beginPath();c.rect(p.x-O,p.y-O,2*O,2*O);c.rect(p.x-I,p.y-I,2*I,2*I);c.fill('evenodd');
+      if(O-I>3){c.fillStyle=CR;const n=6,sw=(2*O)/n;for(let k=0;k<n;k+=2){c.fillRect(p.x-O+k*sw,p.y-O,sw,(O-I)*.35);c.fillRect(p.x-O+k*sw+sw,p.y+O-(O-I)*.35,sw,(O-I)*.35);}}
+      if(isT&&p.s>2){c.globalAlpha=.5+.5*Math.sin(performance.now()/120);c.strokeStyle=CR;c.lineWidth=Math.max(1.5,p.s*.06);c.strokeRect(p.x-I,p.y-I,2*I,2*I);}
+      if(p.s>6&&p.s<140){c.globalAlpha=fog;c.fillStyle=CR;c.font='900 '+Math.max(10,Math.min(40,p.s*.5))+'px Inter,sans-serif';c.textAlign='center';c.fillText(g.n,p.x,p.y-O-p.s*.15);}
+    }
+  }
+  c.globalAlpha=1;c.restore();
+  hud(tgt,F,cx,cy);
+}
+function hud(tgt,F,cx,cy){
+  const c=ctx,m=Math.max(14,W*.025),fs=W<500?13:15;
+  c.font='700 '+fs+'px "JetBrains Mono",monospace';c.textBaseline='top';
+  c.fillStyle='rgba(0,0,0,.0)';
+  const sh=(t,x,y,al,col)=>{c.textAlign=al;c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText(t,x,y);c.fillStyle=col||CR;c.fillText(t,x,y);};
+  const v=(13.2+3.6*G.bat/100).toFixed(1),low=G.bat<25;
+  sh(v+'V  '+Math.round(G.bat)+'%',m,m,'left',low?'#ff5a4a':CR);
+  const bw=Math.min(140,W*.28);c.fillStyle='rgba(0,0,0,.5)';c.fillRect(m,m+fs+6,bw,6);c.fillStyle=low?'#ff5a4a':OR;c.fillRect(m,m+fs+6,bw*G.bat/100,6);
+  const s=Math.floor(G.t);sh(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),W-m,m,'right');
+  sh('LQ 100',W-m,m+fs+6,'right','#cfcfcf');
+  if(state==='play'&&Math.abs(G.wx||0)>.8)sh('ВІТЕР '+(G.wx>0?'→':'←'),cx,m,'center','#cfcfcf');
+  c.textBaseline='bottom';
+  sh(Math.round(G.speed*3.6)+' км/г',m,H-m,'left');
+  sh('ВИС '+G.py.toFixed(1)+' м',W-m,H-m,'right');
+  c.font='900 '+(W<500?22:28)+'px Inter,sans-serif';sh(MODE.race?'ВОРОТА '+G.passed:(MODE.streak?'СЕРІЯ ':'МІСІЯ ')+Math.min(MODE.goal,MODE.streak?G.combo:G.passed)+'/'+MODE.goal,cx,H-m,'center',OR);
+  c.strokeStyle='rgba(243,242,236,.85)';c.lineWidth=2;c.beginPath();
+  c.moveTo(cx-18,cy);c.lineTo(cx-6,cy);c.moveTo(cx+6,cy);c.lineTo(cx+18,cy);c.moveTo(cx,cy-12);c.lineTo(cx,cy-5);c.stroke();
+  if(tgt){const p=proj(tgt.x,tgt.y,tgt.z,F,cx,cy);if(p){const dx=p.x-cx,dy=p.y-cy,dd=Math.hypot(dx,dy),lim=Math.min(W,H)*.36;
+    if(dd>lim){const ux=dx/dd,uy=dy/dd,ax=cx+ux*lim*.55,ay=cy+uy*lim*.55;c.save();c.translate(ax,ay);c.rotate(Math.atan2(uy,ux));c.fillStyle=OR;c.globalAlpha=.9;c.beginPath();c.moveTo(16,0);c.lineTo(-8,-10);c.lineTo(-3,0);c.lineTo(-8,10);c.fill();c.restore();}}}
+  if(G.msgT>0&&state==='play'){c.globalAlpha=Math.min(1,G.msgT*2);c.font='900 '+(W<500?26:34)+'px Inter,sans-serif';c.textBaseline='middle';sh(G.msg.toUpperCase(),cx,cy-Math.min(H*.2,110),'center',G.msgC);c.globalAlpha=1;}
+  if(tp&&state==='play'){c.strokeStyle='rgba(243,242,236,.35)';c.lineWidth=2;const r=Math.max(40,Math.min(W,H)*.12);c.beginPath();const bb=wrap.getBoundingClientRect();c.arc(tp.ox-bb.left,tp.oy-bb.top,r,0,7);c.stroke();}
+  if(tp&&state==='play'){const b=wrap.getBoundingClientRect(),r=Math.max(40,Math.min(W,H)*.12),ix=cl(tp.x-tp.ox,-r,r),iy=cl(tp.y-tp.oy,-r,r);c.fillStyle=OR;c.globalAlpha=.8;c.beginPath();c.arc(tp.ox-b.left+ix,tp.oy-b.top+iy,14,0,7);c.fill();c.globalAlpha=1;}
+}
+let last=0,raf=0;
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(state==='play'){step(dt);draw();raf=requestAnimationFrame(loop);}}
+function start(cfg){if(cfg)MODE=cfg;reset();state='play';$('learn').hidden=true;$('board').hidden=true;$('quit').hidden=!!MODE.race;if(!MODE.race)say(MODE.title,OR),G.msgT=2;$('start').hidden=true;$('over').hidden=true;last=performance.now();beep(440,.08);cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);cv.focus?.();}
+let lastScore=0;
+function end(){$('quit').hidden=true;if(!MODE.race)return endMission();state='over';const n=G.passed;lastScore=n;if(n>best){best=n;try{localStorage.setItem('pilum_best',n)}catch(e){}}
+  $('bestTop').textContent=best;$('rGates').textContent=n;$('rBest').textContent=best;const s=Math.floor(G.t);$('rTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const R=n>=40?['Інструктор PILUM','Таке ведення дрона показують на заняттях як приклад.']:n>=20?['Впевнений пілот','Плавні стіки й рівна висота. Час пробувати справжній трек.']:n>=8?['Пілот','Ворота слухаються. Ще кілька спроб, і серія піде сама.']:['Новачок','Ніхто не народжується пілотом. Дивись трохи вперед, на наступні ворота.'];
+  $('rank').textContent=R[0];$('rMsg').textContent=R[1];$('rTip').hidden=false;$('rTip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];$('lbBtn2').hidden=false;$('share').hidden=!TG;$('over').hidden=false;save(n,s);draw();beep(220,.4,.05);}
+$('share').onclick=()=>{if(!TG)return;const link=BOT_LINK||location.href.split('#')[0];const text='Я пролетів '+lastScore+' воріт у тренажері школи дронів PILUM. Спробуй побити!';
+  try{TG.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(text));}catch(e){}};
+$('go').onclick=()=>{if(state!=='paused'&&!player())return;if(state==='paused'){state='play';$('start').hidden=true;$('go').textContent='Злітаємо';last=performance.now();raf=requestAnimationFrame(loop);}else start(RACE);};$('again').onclick=()=>start(MODE);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){state='paused';$('start').hidden=false;$('go').textContent='Злітаємо знову';}});
+size();reset(42);
+G.z=14;G.px=-1.2;G.py=3.4;G.roll=-.12;G.passed=0;G.bat=82;G.t=37;
+ro.observe(wrap);draw();
+
+/* ---- пілот, збереження, рейтинг ---- */
+const API_URL=''; // адреса /exec з Apps Script для спільного рейтингу
+const GS=window.google&&google.script&&google.script.run;
+function call(fn,arg,ok,bad){
+  if(GS){const r=GS.withSuccessHandler(ok).withFailureHandler(bad);arg?r[fn](arg):r[fn]();return true;}
+  if(!API_URL)return false;
+  const cb='pj'+Date.now()+Math.floor(Math.random()*1e4),sc=document.createElement('script');
+  const cl=()=>{clearTimeout(t);try{delete window[cb]}catch(e){}sc.remove();},t=setTimeout(()=>{cl();bad();},12000);
+  window[cb]=d=>{cl();ok(d);};sc.onerror=()=>{cl();bad();};
+  sc.src=API_URL+'?'+new URLSearchParams(Object.assign({action:fn,callback:cb},arg||{}));document.head.appendChild(sc);return true;
+}
+let me={name:'',group:'Житомир'};
+try{const m=JSON.parse(localStorage.getItem('pilum_me')||'null');if(m&&m.name){me=m;}}catch(e){}
+if(!me.name&&TG){try{const u=TG.initDataUnsafe&&TG.initDataUnsafe.user;if(u)me.name=[u.first_name,u.last_name].filter(Boolean).join(' ').slice(0,40);}catch(e){}}
+$('pname').value=me.name;$('pgroup').value=me.group||'Житомир';
+function player(){
+  const name=$('pname').value.replace(/\s+/g,' ').trim(),group=$('pgroup').value;
+  if(name.length<2){$('nerr').hidden=false;$('pname').focus();return null;}
+  $('nerr').hidden=true;me={name,group};try{localStorage.setItem('pilum_me',JSON.stringify(me))}catch(e){}
+  return me;
+}
+$('pname').addEventListener('input',()=>{$('nerr').hidden=true;});
+function save(n,sec){
+  const el=$('saved');el.textContent='Зберігаємо результат…';
+  const ok=call('saveResult',{name:me.name,group:me.group,gates:n,time:sec},
+    r=>{el.textContent=r&&r.ok?('Збережено. Твоє місце в рейтингу: '+r.place+' з '+r.total+'.'):'Не вдалося зберегти результат.';},
+    ()=>{el.textContent='Немає зв’язку: результат не збережено.';});
+  if(!ok)el.textContent='Результат збережено лише на цьому пристрої.';
+}
+let boardData=null,boardFilter='',prevState='menu';
+function openBoard(){
+  prevState=state==='paused'?'paused':state;state='board';
+  $('start').hidden=true;$('over').hidden=true;$('board').hidden=false;
+  msg('Завантажуємо результати…');
+  const t=setTimeout(()=>{if(!boardData)msg('Сервер не відповідає. Спробуй ще раз трохи пізніше.');},10000);
+  if(!call('getBoard',null,d=>{clearTimeout(t);boardData=d||[];renderBoard();},()=>{clearTimeout(t);msg('Не вдалося завантажити рейтинг.');})){clearTimeout(t);msg('Загальний рейтинг з’явиться, коли школа підключить таблицю результатів.');}
+}
+function msg(t){const lb=$('lb');lb.textContent='';const d=document.createElement('div');d.className='empty';d.textContent=t;lb.appendChild(d);}
+function renderBoard(){
+  const rows=(boardData||[]).filter(r=>!boardFilter||r.group===boardFilter);
+  if(!rows.length){msg(boardFilter?'У цій групі ще ніхто не літав. Будь першим!':'Ще немає жодного результату. Будь першим!');return;}
+  const tb=document.createElement('table'),th=tb.createTHead().insertRow();
+  [['#','pos'],['Пілот',''],['Група','hide'],['Воріт','r'],['Спроб','r hide']].forEach(([t,c])=>{const h=document.createElement('th');h.textContent=t;h.className=c;th.appendChild(h);});
+  const body=tb.createTBody(),key=(me.name+'|'+me.group).toLowerCase();
+  rows.slice(0,100).forEach((r,i)=>{const tr=body.insertRow();if((r.name+'|'+r.group).toLowerCase()===key)tr.className='me';
+    [[i+1,'pos'],[r.name,'n'],[r.group,'hide'],[r.best,'r'],[r.plays,'r hide']].forEach(([v,c])=>{const td=tr.insertCell();td.textContent=v;td.className=c;});});
+  const lb=$('lb');lb.textContent='';lb.appendChild(tb);
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;boardFilter=b.dataset.g;
+  for(const x of $('tabs').children)x.setAttribute('aria-pressed',x===b?'true':'false');renderBoard();});
+$('lbBtn').onclick=openBoard;$('lbBtn2').onclick=openBoard;
+$('lbBack').onclick=()=>{$('board').hidden=true;boardData=null;
+  if(prevState==='over'){state='over';$('over').hidden=false;}else{state=prevState==='paused'?'paused':'menu';$('start').hidden=false;}};
+const LESSONS=[
+{t:'Як працює FPV-дрон',
+b:`<svg class="fig" viewBox="0 0 340 120" role="img" aria-label="Шлях команди від пульта до моторів"><g font-family="Inter,sans-serif" font-size="13" font-weight="700" text-anchor="middle"><g fill="#232129" stroke="#F07F1E" stroke-width="2"><rect x="4" y="40" width="58" height="40" rx="8"/><rect x="74" y="40" width="58" height="40" rx="8"/><rect x="144" y="40" width="58" height="40" rx="8"/><rect x="214" y="40" width="58" height="40" rx="8"/><rect x="284" y="40" width="52" height="40" rx="8"/></g><g fill="#F3F2EC"><text x="33" y="65">Пульт</text><text x="103" y="65">TX</text><text x="173" y="65">RX</text><text x="243" y="65">FC</text><text x="310" y="65">ESC</text></g><g fill="#b9b6ad" font-size="11" font-weight="500"><text x="138" y="28">радіохвиля</text><text x="310" y="100">мотори</text></g></g><g stroke="#F07F1E" stroke-width="2"><line x1="62" y1="60" x2="74" y2="60"/><line x1="132" y1="60" x2="144" y2="60" stroke-dasharray="3 3"/><line x1="202" y1="60" x2="214" y2="60"/><line x1="272" y1="60" x2="284" y2="60"/></g></svg>
+<p><b>TX (передавач)</b> стоїть у пульті. Він перетворює положення стіків на радіосигнал і передає його в ефір.</p>
+<p><b>RX (приймач)</b> це маленька плата з антенами на дроні. Вона ловить сигнал і розшифровує команди.</p>
+<p><b>FC (політний контролер)</b> це «мозок» дрона. Він отримує команди від RX і дані з гіроскопа й акселерометра і сотні разів на секунду рахує, як має крутитися кожен мотор, щоб дрон летів куди треба і не перевертався.</p>
+<p><b>ESC (регулятор швидкості)</b> це силова частина. Отримує від FC команду «скільки обертів» і подає на мотор потрібну напругу з батареї.</p>
+<p><b>Мотор</b>: у центрі нерухомі котушки (статор), навколо них обертаються магніти (ротор). ESC по черзі подає струм на котушки, магнітне поле тягне магніти, і ротор крутиться.</p>
+<p><b>Відео</b> йде окремим шляхом: <b>камера</b> спереду знімає, <b>VTX</b> передає картинку в ефір (зазвичай 5,8 ГГц), <b>VRX</b> в окулярах її ловить. VTX сильно гріється, тому має радіатор.</p>`,
+q:[{q:'Що на дроні ловить команди з пульта?',a:['VTX','RX','ESC'],c:1,w:'RX (приймач) ловить сигнал від TX і передає команди на FC.'},
+{q:'Хто вирішує, як швидко крутити кожен мотор?',a:['Політний контролер (FC)','Приймач (RX)','Камера'],c:0,w:'FC рахує потужність для кожного мотора, а ESC її подає.'},
+{q:'Що в окулярах приймає відео?',a:['VTX','VRX','TX'],c:1,w:'VTX передає з дрона, VRX приймає в окулярах.'}],
+m:{title:'Перший політ',speed:12,drain:false,goal:8,hint:'Просто тримай хрестик у центрі воріт.'}},
+
+{t:'Пульт і стіки',
+b:`<svg class="fig" viewBox="0 0 320 170" role="img" aria-label="Стіки пульта в режимі Mode 2"><g fill="#232129" stroke="#3a3a3a" stroke-width="2"><rect x="20" y="20" width="120" height="120" rx="16"/><rect x="180" y="20" width="120" height="120" rx="16"/></g><g stroke="#F07F1E" stroke-width="3" stroke-linecap="round"><line x1="80" y1="38" x2="80" y2="122"/><line x1="38" y1="80" x2="122" y2="80"/><line x1="240" y1="38" x2="240" y2="122"/><line x1="198" y1="80" x2="282" y2="80"/></g><circle cx="80" cy="122" r="11" fill="#F3F2EC"/><circle cx="240" cy="80" r="11" fill="#F3F2EC"/><g fill="#F3F2EC" font-size="12" font-weight="700" font-family="Inter,sans-serif" text-anchor="middle"><text x="80" y="160">Газ · рискання</text><text x="240" y="160">Тангаж · крен</text></g></svg>
+<p>Пульт перетворює рухи пілота на радіосигнал для приймача на дроні. Він складається з <b>стіків</b>, <b>перемикачів</b> (2- і 3-позиційних), <b>радіомодуля</b> (внутрішнього або зовнішнього) і <b>живлення</b>.</p>
+<p>Стіки в найпоширенішій схемі <b>Mode 2</b>:</p>
+<ul><li><b>Лівий:</b> вгору-вниз це <b>газ</b> (throttle), вліво-вправо це <b>рискання</b> (yaw, поворот носа).</li><li><b>Правий:</b> вгору-вниз це <b>тангаж</b> (pitch, нахил вперед-назад), вліво-вправо це <b>крен</b> (roll, нахил убік).</li></ul>
+<p>Газ сам у центр не повертається. Прибрав його в нуль, і дрон падає.</p>
+<p>Пульти працюють на <b>EdgeTX</b> або <b>OpenTX</b>. Там можна налаштувати будь-який тумблер, вивести телеметрію (напругу, RSSI, GPS), увімкнути голосові підказки і підключити пульт до ПК через USB як джойстик для симулятора.</p>
+<p class="note">У грі ←/→ працюють як крен, а ↑/↓ як газ. На телефоні тягни пальцем по екрану, як стіком.</p>`,
+q:[{q:'Який стік відповідає за висоту в Mode 2?',a:['Правий, вгору-вниз','Лівий, вгору-вниз','Лівий, вліво-вправо'],c:1,w:'Газ це лівий стік по вертикалі.'},
+{q:'Як називається нахил дрона вбік?',a:['Крен (roll)','Тангаж (pitch)','Рискання (yaw)'],c:0,w:'Крен нахиляє дрон вліво-вправо, тангаж вперед-назад.'},
+{q:'Що станеться, якщо в польоті прибрати газ у нуль?',a:['Дрон зависне','Дрон почне падати','Дрон полетить додому'],c:1,w:'Без тяги дрон падає.'}],
+m:{title:'Відчуй стіки',speed:12,drain:false,goal:12,hint:'Рухай коротко і відпускай. Не тримай до упору.'}},
+
+{t:'Радіозв’язок',
+b:`<p>Зв'язок дрона з пультом <b>двосторонній</b>:</p>
+<ul><li><b>Up-link</b>: команди від пілота до дрона.</li><li><b>Down-link</b> (телеметрія): назад до пілота йдуть напруга акумулятора, рівень сигналу, GPS, висота.</li></ul>
+<p><b>Протоколи:</b></p>
+<ul><li><b>ExpressLRS (ELRS)</b>: відкритий протокол, дуже мала затримка, оновлення до 1000 Гц.</li><li><b>TBS Crossfire (CRSF)</b>: надійний протокол від Team BlackSheep на 868/915 МГц.</li><li><b>DJI O3 / OcuSync</b>: цифрові системи DJI, що передають і відео, і керування одним каналом.</li></ul>
+<table class="cmp"><tr><th></th><th>2,4 ГГц</th><th>868/915 МГц</th></tr><tr><td>Для чого</td><td>Перегони, фристайл</td><td>Далекі польоти, складний рельєф</td></tr><tr><td>Затримка</td><td>1–3 мс</td><td>4–10 мс</td></tr><tr><td>Перешкоди</td><td>Чутлива до стін і дерев</td><td>Краще оминає перешкоди</td></tr><tr><td>Антена</td><td>до 5–7 см</td><td>15–20 см</td></tr></table>`,
+q:[{q:'Що таке телеметрія?',a:['Команди від пульта до дрона','Дані від дрона до пілота','Відео з камери'],c:1,w:'Down-link: напруга, сигнал, GPS повертаються до пілота.'},
+{q:'Яка частота краще оминає перешкоди?',a:['2,4 ГГц','868/915 МГц','Однаково'],c:1,w:'Нижча частота краще проходить крізь дерева й рельєф, але має більшу затримку й антену.'},
+{q:'Чим відомий ELRS?',a:['Дуже малою затримкою','Великою антеною','Тільки цифровим відео'],c:0,w:'ExpressLRS має дуже малу затримку і високу частоту оновлення.'}],m:null},
+
+{t:'Як проходити ворота',
+b:`<p><b>Дивись на наступні ворота, а не на ті, що перед носом.</b> Коли ворота вже великі, керувати пізно. Погляд завжди на крок попереду.</p>
+<p><b>Малі рухи.</b> Новачок рве стік до упору і пролітає повз. Досвідчений пілот робить серію маленьких поправок.</p>
+<p><b>Спочатку висота, потім бік.</b> Виставив висоту під ворота, тримай її. Тоді вліво-вправо коригувати легко.</p>
+<p><b>Плавність дає швидкість, а не навпаки.</b> Спершу контроль висоти, плавні повороти, рівний газ і чисті лінії. Швидкість прийде сама.</p>
+<p class="note">У грі стрілка біля хрестика показує, де наступні ворота, якщо вони поза полем зору. Ворота, у які ти цілишся, блимають білою рамкою.</p>`,
+q:[{q:'Куди дивитись на трасі?',a:['На найближчі ворота','На наступні ворота','На заряд'],c:1,w:'Погляд на крок попереду дає час на плавну поправку.'},
+{q:'Що дає швидкість?',a:['Повний газ','Плавність','Новий дрон'],c:1,w:'Плавність дає швидкість, а не навпаки.'}],
+m:{title:'Серія з 6 воріт',speed:15,drain:false,goal:6,streak:true,hint:'Шість воріт підряд без жодного промаху.'}},
+
+{t:'Акумулятор LiPo',
+b:`<p>Дрони літають на літій-полімерних акумуляторах (LiPo). Вони легкі й потужні, але потребують поваги.</p>
+<p>Акумулятор складається з <b>банок</b>. «4S» означає чотири банки. Повна банка має <b>4,2 В</b>, тобто 4S дає 16,8 В.</p>
+<ul><li><b>Сідай вчасно:</b> орієнтир близько 3,5 В на банку під навантаженням.</li><li><b>Зберігання:</b> близько 3,8 В на банку. Не залишай акумулятор повним на тижні.</li><li><b>Здутий або пошкоджений акумулятор не використовуй.</b> Віддай інструктору.</li><li><b>Заряджай лише під наглядом</b>, у вогнестійкому пакеті.</li></ul>
+<p>У Betaflight на вкладці живлення задають максимальну напругу, напругу попередження і мінімальну, при якій на екрані з'явиться «Land now».</p>
+<p class="note">У грі вгорі ліворуч напруга 4S. Коли вона падає приблизно до 14 В (3,5 В на банку), цифри червоніють. Наживо це сигнал повертатися на посадку.</p>`,
+q:[{q:'Яка напруга повної банки LiPo?',a:['3,7 В','4,2 В','5 В'],c:1,w:'4,2 В на банку. 3,7 В це номінальна.'},
+{q:'Скільки банок в акумуляторі 4S?',a:['2','4','6'],c:1,w:'Цифра перед S означає кількість банок.'},
+{q:'Що робити зі здутим акумулятором?',a:['Літати обережно','Не використовувати, віддати інструктору','Дозарядити'],c:1,w:'Здуття означає пошкодження, такий акумулятор може загорітися.'}],
+m:{title:'Політ на заряді',speed:16,drain:true,goal:10,hint:'Тепер заряд тане. Пройди 10 воріт, поки він не сів.'}},
+
+{t:'Що на екрані (OSD)',
+b:`<p>OSD це інформація поверх відео в окулярах. Пілот не відводить погляд від картинки, тому все потрібне має бути на ній.</p>
+<p><b>Мінімальний набір:</b></p>
+<ul><li><b>Напруга акумулятора</b></li><li><b>Link Quality або RSSI</b>, залежно від приймача. Якщо падає, повертай ближче.</li><li><b>Режим польоту</b> (Angle, Horizon, Acro)</li><li><b>Попередження</b> (наприклад, «Land now»)</li><li><b>Час польоту</b></li></ul>
+<p>Якщо зв'язок з пультом пропаде повністю, спрацює <b>failsafe</b>: дрон вимкне мотори або виконає налаштовану дію, наприклад GPS Rescue. Тому failsafe перевіряють на землі.</p>`,
+q:[{q:'Що показує LQ?',a:['Заряд','Якість зв’язку з пультом','Швидкість'],c:1,w:'Link quality це частка команд, що дійшли до дрона.'},
+{q:'Що таке failsafe?',a:['Режим перегонів','Поведінка дрона при втраті зв’язку','Захист пропелерів'],c:1,w:'Failsafe спрацьовує, коли дрон перестає чути пульт.'}],m:null},
+
+{t:'Налаштування в Betaflight',
+b:`<p><b>Betaflight</b> це прошивка й програма для налаштування політного контролера.</p>
+<ol><li><b>Спершу зніми пропелери</b>, потім підключай FC до комп'ютера по USB. Якщо ARM спрацює, мотори можуть закрутитися, і дрон стрибне зі столу.</li><li><b>Зроби backup:</b> CLI → <code>diff all</code>, збережи текст у файл.</li><li><b>Прошивка:</b> Firmware Flasher → модель FC → стабільна версія → Full chip erase → Flash Firmware.</li><li><b>Акселерометр:</b> Setup → Calibrate Accelerometer на рівній поверхні. Перевір, що 3D-модель повторює рухи дрона.</li><li><b>Порти (Ports):</b> увімкни UART для приймача, VTX, GPS. Дивись, до якого UART що припаяно саме на твоєму дроні.</li><li><b>Приймач (Receiver):</b> обери протокол (CRSF, ELRS, SBUS, iBUS), перевір стіки й тумблери.</li><li><b>Мотори (Motors):</b> без пропелерів перевір напрямок обертання. Неправильний мотор міняють у BLHeli Configurator або перепаюванням будь-яких двох фаз. VTX на мінімальну потужність, щоб не перегрівся.</li><li><b>Режими (Modes):</b> Arm, Angle/Horizon/Acro, Beeper/Crash Flip, GPS Rescue на зручні тумблери.</li></ol>
+<p><b>Не працює ARM?</b> Перевір калібрування акселерометра, «Arming Disable Flags» у Setup і мінімальний газ у Receiver.</p>`,
+q:[{q:'Що зробити перед підключенням FC до комп’ютера?',a:['Зарядити акумулятор','Зняти пропелери','Увімкнути VTX на максимум'],c:1,w:'Без пропелерів випадковий ARM нікого не поранить.'},
+{q:'Навіщо команда diff all?',a:['Прошити FC','Зберегти backup налаштувань','Калібрувати гіроскоп'],c:1,w:'Backup дозволяє повернути налаштування, якщо щось зламається.'},
+{q:'Мотор крутиться не в той бік. Що робити?',a:['Поставити пропелер навпаки','Змінити напрямок у BLHeli або поміняти дві фази','Нічого'],c:1,w:'Напрямок мотора міняють програмно або перепаюванням двох фаз.'}],m:null},
+
+{t:'Перший політ',
+b:`<p>Перед тим як ставити пропелери, ще раз перевір усі режими: ARM/DISARM, Angle тощо.</p>
+<p><b>Сам політ:</b></p>
+<ol><li>Перевір ARM.</li><li>Плавно додай газ.</li><li>Коротко зависни.</li><li>Прислухайся. Сильні вібрації, дивний звук, дрон тягне вбік? Сідай і шукай причину.</li><li>Сядь і зроби DISARM.</li></ol>
+<p><b>Після польоту:</b></p>
+<ul><li><b>Мотори:</b> обережно торкнись корпусу. Якщо сильно гарячі, не літай до перевірки.</li><li><b>Акумулятор:</b> перевір напругу, чи немає різкого просідання і пошкоджень.</li><li><b>Поведінка:</b> якщо тягне вбік, чути високочастотний шум або вібрації, спершу перевір механіку, напрямки моторів і орієнтацію FC, і тільки потім чіпай PID.</li></ul>`,
+q:[{q:'Під час зависання чути дивний звук. Що робити?',a:['Летіти далі','Сісти і шукати причину','Додати газу'],c:1,w:'Дивний звук чи вібрації означають, що треба сісти й перевірити дрон.'},
+{q:'Дрон тягне вбік. З чого почати?',a:['Одразу міняти PID','Механіка, напрямки моторів, орієнтація FC','Купити новий FC'],c:1,w:'Спершу механіка й базові налаштування, PID в останню чергу.'}],
+m:{title:'Чистий зліт',speed:13,drain:false,goal:8,streak:true,hint:'Вісім воріт поспіль, плавно, без жодної помилки.'}},
+
+{t:'Безпека й чек-лист',
+b:`<p><b>Перед кожним вильотом:</b></p>
+<ol><li>Рама ціла, гвинти затягнуті, нічого не бовтається.</li><li>Пропелери цілі, затягнуті, правильного напрямку.</li><li>Акумулятор заряджений, не здутий, міцно притягнутий.</li><li>Окуляри й дрон на одному відеоканалі, канал не зайнятий іншим пілотом.</li><li>Пульт заряджений, обрана правильна модель, failsafe перевірено.</li><li>Поруч немає людей, тварин і машин. Інструктор дав дозвіл.</li></ol>
+<p><b>Правила:</b></p>
+<ul><li>Не літай над людьми, дорогами, біля ліній електропередач.</li><li>Пропелери ріжуть. Руки подалі від дрона з підключеним акумулятором.</li><li>Акумулятор підключаємо останнім, відключаємо першим.</li><li>Під час повітряної тривоги не злітаємо. Якщо вже в повітрі, сідаємо й ідемо в укриття.</li><li>Літаємо лише там і тоді, де дозволив інструктор.</li></ul>`,
+q:[{q:'Коли підключають акумулятор?',a:['Першим','Останнім, перед вильотом','Неважливо'],c:1,w:'Поки акумулятор відключений, мотори точно не запустяться.'},
+{q:'Почалась повітряна тривога. Що робимо?',a:['Долітаємо акумулятор','Не злітаємо, а в повітрі сідаємо й ідемо в укриття','Літаємо нижче'],c:1,w:'Безпека важливіша за тренування.'}],m:null},
+
+{t:'Шлях пілота',
+b:`<p><b>Талант тут майже ні до чого.</b> Навчитися літати може кожен. Результат залежить від часу, регулярної практики і готовності розбирати свої польоти.</p>
+<p><b>Спочатку навички, потім техніка.</b> Хороший дрон у руках новачка майже завжди розбитий. Хороший пілот і на слабкому дроні літає красиво.</p>
+<p><b>Страх це нормально.</b> Він є майже в усіх, навіть у досвідчених. Зменшуй складність, роби маленькі кроки, після польоту розбирай: «насправді нічого страшного не було». Головне продовжувати.</p>
+<p><b>Симулятор обов'язковий:</b> 10–20 годин перед справжнім дроном. Відчуєш Acro, поставиш базові рухи і розіб'єш набагато менше дронів.</p>
+<p><b>Тренуйся з метою:</b> тримати висоту, чисто повертати, пролітати ворота. Короткі якісні сесії кращі за довгі хаотичні.</p>
+<p><b>Типові помилки:</b> одразу великий дрон в Acro, погоня за швидкістю і трюками, немає цілей, не розбираєш свої польоти.</p>
+<p class="note">FPV не про те, щоб летіти якомога швидше. Воно про те, щоб летіти контрольовано, стабільно й упевнено.</p>`,
+q:[{q:'Від чого найбільше залежить результат?',a:['Від таланту','Від часу й регулярної практики','Від дорогого дрона'],c:1,w:'Талант майже не вирішує, вирішують час і практика.'},
+{q:'Скільки годин симулятора радимо перед справжнім дроном?',a:['1–2','10–20','100'],c:1,w:'10–20 годин дають базу і рятують дрони.'},
+{q:'Що робити зі страхом?',a:['Силувати себе','Зменшувати складність і робити маленькі кроки','Кинути'],c:1,w:'Маленькі кроки й розбір польотів, і головне продовжувати.'}],
+m:{title:'Іспит пілота',speed:18,drain:true,goal:20,hint:'Справжня траса: заряд тане, швидкість висока. 20 воріт.'}}
+];
+const TIPS=['Дивись на наступні ворота, а не на ті, що вже перед носом.','Короткі поправки точніші за ривки до упору.','Спершу виставляй висоту, потім бік.','Серія воріт повертає заряд. Не поспішай.','Плавність дає швидкість, а не навпаки.','Короткі якісні сесії кращі за довгі хаотичні.','Страх це нормально. Зменшуй складність і продовжуй.','У «Школі пілота» є місії без розряду акумулятора.'];
+
+const QX=[
+[{q:'Що таке ESC?',a:['Регулятор швидкості моторів','Відеопередавач','Антена приймача'],c:0,w:'ESC подає на мотор напругу за командою FC.'},
+ {q:'На якій частоті зазвичай працює VTX?',a:['2,4 ГГц','5,8 ГГц','868 МГц'],c:1,w:'Відео зазвичай передають на 5,8 ГГц.'},
+ {q:'Що в моторі обертається?',a:['Котушки статора','Магніти ротора','Політний контролер'],c:1,w:'Статор нерухомий, а ротор з магнітами крутиться навколо нього.'},
+ {q:'Звідки FC знає, як нахилений дрон?',a:['З камери','З гіроскопа й акселерометра','З окулярів'],c:1,w:'Датчики на FC сотні разів на секунду повідомляють положення дрона.'}],
+[{q:'Що таке рискання (yaw)?',a:['Нахил вперед','Поворот носа на місці','Набір висоти'],c:1,w:'Рискання повертає дрон навколо вертикальної осі.'},
+ {q:'Які бувають перемикачі на пульті?',a:['Лише кнопки','2- і 3-позиційні','Лише сенсорні'],c:1,w:'Тумблери мають 2 або 3 положення, на них ставлять ARM, режими тощо.'},
+ {q:'Що дозволяє EdgeTX?',a:['Налаштувати тумблери, телеметрію, голос','Прошити VTX','Зарядити LiPo'],c:0,w:'EdgeTX і OpenTX це операційні системи пульта.'},
+ {q:'Як під’єднати пульт до симулятора?',a:['Через USB як джойстик','Через окуляри','Ніяк'],c:0,w:'Пульт на EdgeTX/OpenTX комп’ютер бачить як джойстик.'}],
+[{q:'Що таке up-link?',a:['Команди від пілота до дрона','Відео до окулярів','Заряд акумулятора'],c:0,w:'Up-link це прямий канал керування.'},
+ {q:'Яка затримка в 2,4 ГГц за нашими матеріалами?',a:['1–3 мс','4–10 мс','близько 50 мс'],c:0,w:'2,4 ГГц швидша, 868/915 МГц має 4–10 мс.'},
+ {q:'Чий протокол TBS Crossfire?',a:['DJI','Team BlackSheep','Betaflight'],c:1,w:'TBS це Team BlackSheep.'},
+ {q:'Що краще для перегонів і фристайлу?',a:['2,4 ГГц','868/915 МГц'],c:0,w:'Мала затримка й компактна антена.'}],
+[{q:'Що виставляти першим перед воротами?',a:['Бік','Висоту','Швидкість'],c:1,w:'Спочатку висота, потім бік.'},
+ {q:'Що точніше?',a:['Тримати стік до упору','Серія коротких поправок'],c:1,w:'Короткі поправки не дають проскочити повз ворота.'},
+ {q:'Ворота вже на весь екран. Що це означає?',a:['Саме час керувати','Керувати пізно, дивись на наступні'],c:1,w:'Погляд має бути на крок попереду.'}],
+[{q:'При якій напрузі банки зберігати LiPo?',a:['3,0 В','3,8 В','4,2 В'],c:1,w:'Близько 3,8 В на банку для зберігання.'},
+ {q:'Скільки вольт у повному 4S?',a:['14,8 В','16,8 В','12 В'],c:1,w:'4 × 4,2 В = 16,8 В.'},
+ {q:'Коли сідати?',a:['≈3,5 В на банку під навантаженням','При 4,0 В','Коли дрон впаде сам'],c:0,w:'Нижче садити акумулятор шкідливо.'},
+ {q:'Де заряджати LiPo?',a:['Під наглядом, у вогнестійкому пакеті','На ніч у рюкзаку','Біля батареї опалення'],c:0,w:'LiPo може загорітися, тому лише під наглядом.'}],
+[{q:'Що входить у мінімальний OSD?',a:['Напруга, LQ/RSSI, режим, попередження, час','Лише час','Температура повітря'],c:0,w:'Цих п’яти пунктів досить для безпечного польоту.'},
+ {q:'LQ почав падати. Що робити?',a:['Летіти далі','Повертати ближче','Вимкнути пульт'],c:1,w:'Падіння LQ означає, що зв’язок слабшає.'},
+ {q:'Що таке GPS Rescue?',a:['Повернення дрона за GPS','Тип акумулятора','Відеоканал'],c:0,w:'Це одна з дій, яку можна налаштувати на failsafe.'},
+ {q:'Що означає «Land now»?',a:['Час сідати','Можна летіти швидше','Зв’язок ідеальний'],c:0,w:'Напруга дійшла до мінімуму, заданого в Betaflight.'}],
+[{q:'Що ввімкнути під час прошивки?',a:['Full chip erase','Turtle mode','GPS Rescue'],c:0,w:'Повне стирання прибирає конфлікти старих налаштувань.'},
+ {q:'Де калібрують акселерометр?',a:['Setup','Motors','OSD'],c:0,w:'Setup → Calibrate Accelerometer, дрон на рівній поверхні.'},
+ {q:'Де вмикають UART для приймача й VTX?',a:['Ports','Modes','Receiver'],c:0,w:'На вкладці Ports.'},
+ {q:'Що робити з VTX під час перевірки моторів?',a:['Мінімальна потужність','Максимальна потужність','Нічого'],c:0,w:'Інакше VTX може перегрітися.'}],
+[{q:'З чого починається перший політ?',a:['Перевірити ARM','Повний газ','Фліп'],c:0,w:'ARM, плавно газ, коротке зависання.'},
+ {q:'Що зробити після посадки?',a:['DISARM','Додати газ','Нічого'],c:0,w:'Посадка + DISARM, і лише потім підходимо до дрона.'},
+ {q:'Мотори після польоту дуже гарячі. Що далі?',a:['Літати далі','Не літати до перевірки'],c:1,w:'Сильний нагрів означає проблему.'}],
+[{q:'Що перевірити з відеоканалом?',a:['Окуляри й дрон на одному вільному каналі','Нічого'],c:0,w:'Чужий дрон на твоєму каналі зіпсує картинку обом.'},
+ {q:'Де тримати руки, коли акумулятор підключено?',a:['Подалі від пропелерів','Тримати дрон за мотори'],c:0,w:'Пропелери ріжуть.'},
+ {q:'Чи можна літати над дорогою, якщо немає машин?',a:['Так','Ні'],c:1,w:'Над дорогами не літаємо.'}],
+[{q:'Що краще для прогресу?',a:['Короткі якісні сесії','Довгі хаотичні'],c:0,w:'Якість важливіша за кількість.'},
+ {q:'Типова помилка новачка?',a:['Одразу великий дрон в Acro','Симулятор','Розбір польотів'],c:0,w:'Без бази великий дрон в Acro закінчується аварією.'},
+ {q:'Що перетворює наліт на прогрес?',a:['Конкретна мета','Новий дрон','Максимальна швидкість'],c:0,w:'Мета: тримати висоту, чисто повертати, проходити ворота.'},
+ {q:'Що важливіше на старті?',a:['Навички','Дорогі комплектуючі'],c:0,w:'Спочатку навички, потім техніка.'}]
+];
+LESSONS.forEach((l,i)=>l.q.push(...QX[i]));
+
+let prog={quiz:[],mis:[]};try{const p=JSON.parse(localStorage.getItem('pilum_learn')||'null');if(p&&p.quiz)prog=p;}catch(e){}
+function saveProg(){try{localStorage.setItem('pilum_learn',JSON.stringify(prog))}catch(e){}}
+const done=i=>prog.quiz.includes(i)&&(!LESSONS[i].m||prog.mis.includes(i));
+let cur=0,learnFrom='menu';
+function openLearn(i){learnFrom=state==='over'?'over':'menu';state='learn';$('start').hidden=true;$('over').hidden=true;$('learn').hidden=false;if(i==null)showList();else showLesson(i);}
+function showList(){
+  $('lList').hidden=false;$('lView').hidden=true;$('lExam').hidden=true;$('exBest').textContent=prog.exam?('Твій найкращий результат: '+prog.exam+' з 20. Щоб скласти, треба 16.'):'20 випадкових питань з усіх уроків. Щоб скласти, треба 16 правильних.';const ol=$('lessons');ol.textContent='';let n=0;
+  LESSONS.forEach((l,i)=>{const d=done(i);if(d)n++;const li=document.createElement('li'),b=document.createElement('button');b.type='button';if(d)b.className='ok';
+    const no=document.createElement('span');no.className='no';no.textContent=String(i+1).padStart(2,'0');
+    const t=document.createElement('span');t.textContent=l.t;
+    const st=document.createElement('span');st.className='st';st.textContent=d?'Пройдено ✓':prog.quiz.includes(i)?'Лишилась місія':l.m?'Тест і місія':'Тест';
+    b.append(no,t,st);b.onclick=()=>showLesson(i);li.appendChild(b);ol.appendChild(li);});
+  $('lProg').textContent='Пройдено '+n+' з '+LESSONS.length+' уроків';$('lMeter').style.width=(n/LESSONS.length*100)+'%';
+  $('learn').querySelector('.card').scrollTop=0;
+}
+function showLesson(i){
+  cur=i;const l=LESSONS[i];$('lList').hidden=true;$('lExam').hidden=true;$('lView').hidden=false;
+  $('lNum').textContent='Урок '+(i+1)+' з '+LESSONS.length;$('lTitle').textContent=l.t;$('lBody').innerHTML=l.b;
+  const qz=$('lQuiz');qz.textContent='';const h=document.createElement('h3');h.textContent='Перевір себе';qz.appendChild(h);
+  const ok=new Set();
+  l.q.forEach((q,qi)=>{const box=document.createElement('div');box.className='qq';const p=document.createElement('p');p.textContent=(qi+1)+'. '+q.q;box.appendChild(p);
+    const a=document.createElement('div');a.className='qa';const why=document.createElement('p');why.className='why';why.hidden=true;
+    order(q.a.length).forEach(ai=>{const txt=q.a[ai];const b=document.createElement('button');b.type='button';b.textContent=txt;b.onclick=()=>{
+      if(ai===q.c){b.className='right';why.textContent='Правильно. '+q.w;ok.add(qi);for(const x of a.children)x.disabled=true;
+        if(ok.size===l.q.length&&!prog.quiz.includes(i)){prog.quiz.push(i);saveProg();upd();}}
+      else{b.className='wrong';b.disabled=true;why.textContent='Не зовсім. Спробуй ще.';}
+      why.hidden=false;};a.appendChild(b);});
+    box.append(a,why);qz.appendChild(box);});
+  const upd=()=>{$('lMis').hidden=!l.m;$('lTry').hidden=!l.m;if(l.m){$('lMisT').textContent='Місія: '+l.m.title+(prog.mis.includes(i)?' ✓':'');$('lMisD').textContent=l.m.hint;}};upd();
+  $('lNext').hidden=i>=LESSONS.length-1;
+  $('learn').querySelector('.card').scrollTop=0;
+}
+function endMission(){
+  state='over';const win=!!G.win;if(win&&MODE.lesson!=null&&!prog.mis.includes(MODE.lesson)){prog.mis.push(MODE.lesson);saveProg();}
+  const s=Math.floor(G.t);$('rGates').textContent=G.passed;$('rBest').textContent=best;$('rTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  $('rank').textContent=win?'Місію виконано':'Місію не виконано';
+  $('rMsg').textContent=win?(MODE.lesson!=null&&MODE.lesson<LESSONS.length-1?'Молодець. Переходь до наступного уроку.':'Молодець. Тепер спробуй себе в режимі «Злітаємо».'):(G.quit?'Тренування перервано. ':'Акумулятор сів раніше. ')+MODE.hint;
+  $('saved').textContent='Тренування не йде в рейтинг.';$('rTip').hidden=true;$('lbBtn2').hidden=true;$('share').hidden=true;$('over').hidden=false;draw();beep(win?880:220,.3,.05);
+}
+$('quit').onclick=()=>{if(state==='play'){G.quit=1;end();}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&state==='play'&&!MODE.race){G.quit=1;end();}});
+$('learnBtn').onclick=()=>openLearn();
+$('toLearn').onclick=()=>openLearn(MODE.lesson!=null?Math.min(MODE.lesson+(G&&G.win?1:0),LESSONS.length-1):null);
+$('toMenu').onclick=()=>{$('over').hidden=true;state='menu';$('start').hidden=false;};
+$('lClose').onclick=()=>{$('learn').hidden=true;if(learnFrom==='over'){state='over';$('over').hidden=false;}else{state='menu';$('start').hidden=false;}};
+$('lBack').onclick=showList;$('lNext').onclick=()=>showLesson(cur+1);
+$('lTry').onclick=()=>{const m=LESSONS[cur].m;start(Object.assign({},m,{race:false,lesson:cur}));};
+const VID=[
+[{k:'goggles',h:'Що таке FPV',c:'FPV означає вид від першої особи: камера стоїть на дроні, а картинку ти бачиш в окулярах.',d:8},
+ {k:'radio',h:'Пульт керує дроном',c:'Пульт через TX відправляє команди радіохвилею, а RX на дроні їх ловить.',d:8},
+ {k:'chain',h:'Шлях команди',i:['Пілот','Пульт · TX','Ефір','RX','FC','ESC','Мотори'],c:'Рух стіка стає радіосигналом. Дрон його ловить і перетворює на оберти моторів.',d:10},
+ {k:'list',h:'FC: мозок дрона',i:['Отримує команди від RX','Читає гіроскоп і акселерометр','Сотні разів на секунду рахує потужність кожного мотора'],c:'Саме FC не дає дрону перевернутись.',d:9},
+ {k:'motor',h:'Як крутиться мотор',c:'Статор стоїть, магніти ротора крутяться. ESC по черзі подає струм на котушки, і поле тягне ротор за собою.',d:9},
+ {k:'goggles',h:'Шлях відео',c:'Відео йде окремо від керування. VTX сильно гріється, тому має радіатор.',d:8},
+ {k:'big',v:'2 канали',s:'керування і відео',c:'Керування йде від пульта до дрона, відео від дрона до окулярів.',d:6}],
+[{k:'list',h:'Будова пульта',i:['Стіки','Перемикачі: 2- і 3-позиційні','Радіомодуль: внутрішній або зовнішній','Живлення'],c:'Пульт перетворює рухи твоїх пальців на радіосигнал.',d:9},
+ {k:'sticks',h:'Mode 2',c:'Дивись, як рухаються стіки: спершу газ і рискання, потім тангаж і крен.',d:11},
+ {k:'vs',h:'Хто за що відповідає',a:['Лівий стік','↑↓ газ (throttle)','←→ рискання (yaw)'],b:['Правий стік','↑↓ тангаж (pitch)','←→ крен (roll)'],c:'Mode 2 використовує більшість пілотів.',d:9},
+ {k:'big',v:'Газ = 0',s:'дрон падає',c:'Газ сам у центр не повертається. Тримай його весь політ.',d:6},
+ {k:'list',h:'EdgeTX і OpenTX',i:['Будь-який тумблер під будь-яку функцію','Телеметрія: напруга, RSSI, GPS','Голосові підказки','Пульт як USB-джойстик для симулятора'],c:'Це операційні системи пульта з відкритим кодом.',d:10}],
+[{k:'radio',down:true,h:'Зв’язок двосторонній',c:'Up-link: команди від пілота. Down-link: телеметрія назад, тобто напруга, сигнал, GPS, висота.',d:10},
+ {k:'list',h:'Протоколи',i:['ExpressLRS: мала затримка, до 1000 Гц','TBS Crossfire: 868/915 МГц, надійний','DJI O3: відео й керування одним каналом'],c:'Протокол на пульті й приймачі має збігатися.',d:10},
+ {k:'vs',h:'Яку частоту обрати',a:['2,4 ГГц','перегони, фристайл','затримка 1–3 мс','антена до 5–7 см'],b:['868/915 МГц','далекі польоти','затримка 4–10 мс','антена 15–20 см'],c:'2,4 ГГц чутлива до стін і дерев. 868/915 МГц краще оминає перешкоди.',d:11},
+ {k:'big',v:'Компроміс',s:'проникність проти затримки',c:'Нижча частота краще проходить крізь перешкоди, але має більшу затримку й довшу антену.',d:7}],
+[{k:'fly',h:'Траса',c:'Дрон іде плавною лінією, а пілот уже бачить, де будуть наступні ворота.',d:8},
+ {k:'gate',h:'Дивись на наступні ворота',c:'Коли ворота вже великі, керувати пізно. Погляд завжди на крок попереду.',d:10},
+ {k:'big',v:'Малі рухи',s:'серія коротких поправок',c:'Новачок рве стік до упору і пролітає повз.',d:7},
+ {k:'list',h:'Порядок дій',i:['1. Виставив висоту під ворота','2. Тримаєш її рівно','3. Коригуєш вліво-вправо'],c:'Спочатку висота, потім бік.',d:9},
+ {k:'big',v:'Плавність',s:'дає швидкість, а не навпаки',c:'Контроль висоти, плавні повороти, рівний газ. Швидкість прийде сама.',d:7}],
+[{k:'lipo',h:'Акумулятор LiPo',c:'4S означає чотири банки. Повна банка має 4,2 В.',d:9},
+ {k:'list',h:'Напруга однієї банки',i:['4,2 В: повний заряд','3,8 В: для зберігання','≈3,5 В: час сідати'],c:'Це головні три цифри, які варто знати напам’ять.',d:11},
+ {k:'big',v:'16,8 В',s:'повний 4S: 4 × 4,2 В',c:'У грі напругу видно вгорі ліворуч. Біля 14 В цифри червоніють.',d:7},
+ {k:'check',h:'Правила LiPo',i:['Здутий акумулятор не використовуємо','Заряджаємо лише під наглядом','Тримаємо у вогнестійкому пакеті','Не зберігаємо повним тижнями'],c:'Пошкоджений LiPo може загорітися.',d:11}],
+[{k:'osd',h:'Що бачить пілот',c:'Пілот не відводить погляду від картинки, тому все важливе виведено на неї.',d:11},
+ {k:'list',h:'Мінімальний набір OSD',i:['Напруга акумулятора','LQ або RSSI','Режим польоту','Попередження','Час польоту'],c:'Більше можна, менше не варто.',d:10},
+ {k:'big',v:'Failsafe',s:'що робить дрон без зв’язку',c:'Вимикає мотори або виконує налаштовану дію, наприклад GPS Rescue. Перевіряй його на землі.',d:9}],
+[{k:'big',v:'Без пропелерів',s:'перед підключенням до ПК',c:'Якщо ARM спрацює, мотори закрутяться, і дрон стрибне зі столу.',d:7},
+ {k:'bf',h:'Порядок налаштування',i:['CLI: diff all','Firmware Flasher','Setup','Ports','Receiver','Motors','Modes'],c:'Backup робимо до будь-яких змін.',d:12},
+ {k:'list',h:'Мотори',i:['Перевіряємо лише без пропелерів','Не той напрямок: BLHeli або дві фази','VTX на мінімальну потужність'],c:'Інакше VTX перегріється, поки ти тестуєш мотори.',d:10},
+ {k:'list',h:'Не працює ARM?',i:['Калібрування акселерометра','Arming Disable Flags у Setup','Мінімальний газ у Receiver'],c:'Три речі, які варто перевірити першими.',d:9}],
+[{k:'chain',h:'Перший політ',i:['ARM','Плавно газ','Зависання','Слухаємо','Посадка','DISARM'],c:'Перед цим ще раз перевір режими, поки пропелери зняті.',d:11},
+ {k:'big',v:'Дивний звук?',s:'сідаємо й шукаємо причину',c:'Вібрації, свист, дрон тягне вбік: далі не летимо.',d:7},
+ {k:'check',h:'Після польоту',i:['Мотори не перегріті','Напруга без різкого просідання','LiPo без пошкоджень'],c:'Обережно торкнись корпусу моторів.',d:9},
+ {k:'list',h:'Тягне вбік?',i:['1. Механіка','2. Напрямки моторів','3. Орієнтація FC','4. Лише потім PID'],c:'PID чіпаємо в останню чергу.',d:9},
+ {k:'fly',h:'Що далі',c:'Коли впевнено висиш і сідаєш, переходь до кіл і воріт.',d:7}],
+[{k:'check',h:'Перед кожним вильотом',i:['Рама й гвинти','Пропелери','Акумулятор','Відеоканал','Пульт і failsafe','Нікого поруч, дозвіл інструктора'],c:'Більшість аварій стається через забуту дрібницю.',d:13},
+ {k:'big',v:'Останнім',s:'підключаємо акумулятор',c:'І відключаємо першим.',d:6},
+ {k:'big',v:'Тривога',s:'не злітаємо',c:'Якщо вже в повітрі, сідаємо й ідемо в укриття.',d:7},
+ {k:'list',h:'Не літаємо',i:['Над людьми','Над дорогами','Біля ЛЕП','Без дозволу інструктора'],c:'Пропелери ріжуть. Руки подалі від дрона з акумулятором.',d:9}],
+[{k:'big',v:'Талант',s:'майже ні до чого',c:'Вирішують час, практика і розбір своїх польотів.',d:7},
+ {k:'vs',h:'Навички важливіші за техніку',a:['Новачок','+ хороший дрон','= майже завжди розбитий'],b:['Хороший пілот','+ слабкий дрон','= літає красиво'],c:'Спочатку навички, потім техніка.',d:9},
+ {k:'big',v:'10–20 годин',s:'симулятора перед справжнім дроном',c:'Відчуєш Acro і розіб’єш набагато менше дронів.',d:7},
+ {k:'list',h:'Страх це нормально',i:['Зменшуй складність','Роби маленькі кроки','Після польоту розбирай його','Продовжуй'],c:'Страх є майже в усіх, навіть у досвідчених.',d:10},
+ {k:'fly',h:'Мета',c:'Чиста лінія крізь ворота: без ривків, на рівній висоті.',d:7},
+ {k:'big',v:'Контрольовано',s:'стабільно і впевнено',c:'FPV не про те, щоб летіти якомога швидше.',d:7}]
+];
+
+const esc=t=>String(t);
+
+const DR=(x,y,s)=>'<g transform="translate('+x+' '+y+') scale('+s+')"><g stroke="#F3F2EC" stroke-width="7" stroke-linecap="round"><line x1="-40" y1="-30" x2="40" y2="30"/><line x1="40" y1="-30" x2="-40" y2="30"/></g><rect x="-20" y="-16" width="40" height="32" rx="6" fill="#F07F1E"/><rect x="-7" y="-26" width="14" height="10" rx="2" fill="#141414" stroke="#F3F2EC" stroke-width="2"/>'+[[-40,-30],[40,-30],[-40,30],[40,30]].map(([a,b],k)=>'<circle cx="'+a+'" cy="'+b+'" r="22" fill="rgba(243,242,236,.08)" stroke="#F07F1E" stroke-width="2"/><path class="spin'+(k%3?' r':'')+'" d="M'+(a-19)+' '+b+'h38" stroke="#F3F2EC" stroke-width="4" stroke-linecap="round" opacity=".75"/>').join('')+'</g>';
+const WAVES=(x,y,dir,col,dl)=>[0,1,2].map(k=>'<path class="wv" style="animation-delay:'+(dl+k*.35)+'s" d="M'+(x+dir*k*14)+' '+(y-18-k*8)+' q'+(dir*12+dir*k*3)+' '+(18+k*8)+' 0 '+(36+k*16)+'" fill="none" stroke="'+col+'" stroke-width="4" stroke-linecap="round"/>').join('');
+const PULT=(x,y)=>'<g transform="translate('+x+' '+y+')"><rect x="-55" y="-35" width="110" height="70" rx="22" fill="#232129" stroke="#3a3a3a" stroke-width="3"/><line x1="0" y1="-35" x2="0" y2="-62" stroke="#F3F2EC" stroke-width="4" stroke-linecap="round"/><circle cx="-28" cy="0" r="14" fill="#141414"/><circle cx="28" cy="0" r="14" fill="#141414"/><circle class="kl2" cx="-28" cy="0" r="7" fill="#F07F1E"/><circle class="kr2" cx="28" cy="0" r="7" fill="#F07F1E"/></g>';
+const GOG=(x,y)=>'<g transform="translate('+x+' '+y+')"><rect x="-60" y="-26" width="120" height="52" rx="16" fill="#232129" stroke="#3a3a3a" stroke-width="3"/><rect x="-48" y="-15" width="40" height="30" rx="8" fill="#b0582a"/><rect x="8" y="-15" width="40" height="30" rx="8" fill="#b0582a"/><path d="M-60 0 q-20 0 -24 12 M60 0 q20 0 24 12" stroke="#3a3a3a" stroke-width="6" fill="none"/><line x1="40" y1="-26" x2="48" y2="-48" stroke="#F3F2EC" stroke-width="4" stroke-linecap="round"/></g>';
+const LBL=(x,y,t,d,c)=>'<text class="a" style="--d:'+d+'s" x="'+x+'" y="'+y+'" text-anchor="middle" font-family="Inter" font-weight="700" font-size="15" fill="'+(c||'#F3F2EC')+'">'+t+'</text>';
+function art2(sc){switch(sc.k){
+ case 'radio':return '<svg class="v-svg" viewBox="0 0 420 230">'+PULT(80,120)+WAVES(160,110,1,'#F07F1E',.4)+(sc.down?WAVES(270,150,-1,'#F3F2EC',1.2):'')+DR(330,120,.95)+LBL(80,200,'Пульт · TX',.3)+LBL(330,200,'Дрон · RX',.6)+LBL(210,40,sc.down?'команди →':'радіохвиля',1,'#F07F1E')+(sc.down?LBL(210,215,'← телеметрія',1.6):'')+'</svg>';
+ case 'goggles':return '<svg class="v-svg" viewBox="0 0 420 230">'+DR(90,120,.95)+WAVES(170,115,1,'#F3F2EC',.5)+GOG(320,120)+LBL(90,200,'Камера + VTX',.3)+LBL(320,200,'Окуляри · VRX',.7)+LBL(220,45,'5,8 ГГц',1.1,'#F07F1E')+'</svg>';
+ case 'motor':return '<svg class="v-svg" viewBox="0 0 260 252"><g transform="translate(130 112)"><circle r="96" fill="none" stroke="#3a3a3a" stroke-width="18"/><g class="spin slow">'+[...Array(10)].map((_,k)=>'<rect x="-9" y="-104" width="18" height="16" rx="3" fill="'+(k%2?'#F07F1E':'#F3F2EC')+'" transform="rotate('+k*36+')"/>').join('')+'</g>'+[...Array(9)].map((_,k)=>'<g transform="rotate('+k*40+')"><rect x="-8" y="-74" width="16" height="44" rx="3" fill="#232129" stroke="#b9b6ad" stroke-width="2"/><rect class="coil" style="animation-delay:'+(k*.13)+'s" x="-6" y="-72" width="12" height="40" rx="2" fill="#F07F1E"/></g>').join('')+'<circle r="22" fill="#141414" stroke="#b9b6ad" stroke-width="2"/></g>'+LBL(130,246,'статор стоїть · магніти крутяться',.5,'#b9b6ad')+'</svg>';
+ case 'lipo':return '<svg class="v-svg" viewBox="0 0 420 230"><rect x="60" y="40" width="300" height="140" rx="14" fill="#232129" stroke="#F3F2EC" stroke-width="3"/><path d="M360 90 h22 M360 130 h22" stroke="#F07F1E" stroke-width="8" stroke-linecap="round"/>'+[0,1,2,3].map(k=>'<rect x="'+(76+k*70)+'" y="56" width="58" height="108" rx="6" fill="#141414"/><rect class="cell" style="animation-delay:'+(.4+k*.35)+'s" x="'+(76+k*70)+'" y="56" width="58" height="108" rx="6" fill="#F07F1E"/>'+LBL(105+k*70,118,'4,2 В',1.8+k*.2,'#141414')).join('')+LBL(210,210,'4 банки × 4,2 В = 16,8 В',3,'#F07F1E')+LBL(210,28,'LiPo 4S',.2)+'</svg>';
+ case 'fly':return '<svg class="v-svg fly" viewBox="0 0 420 240"><path d="M0 200 L420 200" stroke="#3a3a3a" stroke-width="2"/>'+[[70,140,1],[200,95,.75],[330,130,.55]].map(([x,y,s],k)=>'<g class="a" style="--d:'+(.2+k*.3)+'s"><rect x="'+(x-42*s)+'" y="'+(y-42*s)+'" width="'+84*s+'" height="'+84*s+'" fill="none" stroke="#F07F1E" stroke-width="'+8*s+'"/><line x1="'+(x-42*s)+'" y1="'+(y+42*s)+'" x2="'+(x-42*s)+'" y2="200" stroke="#3a3a3a" stroke-width="4"/><line x1="'+(x+42*s)+'" y1="'+(y+42*s)+'" x2="'+(x+42*s)+'" y2="200" stroke="#3a3a3a" stroke-width="4"/></g>').join('')+'<path id="fp" d="M-30 160 C 30 150, 40 140, 70 140 S 170 92, 200 95 S 300 140, 330 130 S 420 90, 460 100" fill="none" stroke="#F3F2EC" stroke-width="2" stroke-dasharray="4 8" opacity=".5"/><g>'+DR(0,0,.32)+'<animateMotion dur="4s" repeatCount="indefinite" rotate="0"><mpath href="#fp"/></animateMotion></g></svg>';
+ case 'bf':return '<svg class="v-svg" viewBox="0 0 420 250"><rect x="40" y="20" width="340" height="190" rx="10" fill="#232129" stroke="#3a3a3a" stroke-width="3"/><rect x="20" y="210" width="380" height="14" rx="6" fill="#3a3a3a"/><rect x="40" y="20" width="340" height="22" rx="10" fill="#F07F1E"/><text x="56" y="36" font-family="Inter" font-weight="900" font-size="12" fill="#141414">BETAFLIGHT CONFIGURATOR</text>'+sc.i.map((t,k)=>'<rect class="tab" style="animation-delay:'+(.6+k*1.3)+'s" x="48" y="'+(50+k*22)+'" width="120" height="19" rx="4" fill="#141414"/><text x="56" y="'+(64+k*22)+'" font-family="Inter" font-weight="700" font-size="12" fill="#F3F2EC">'+t+'</text>').join('')+'<g class="a" style="--d:.4s"><g transform="translate(275 120)">'+DR(0,0,.8)+'</g></g></svg>';
+ }return null;}
+
+function art(sc){const r2=art2(sc);if(r2)return r2;
+  const D=(i,base,step)=>' style="--d:'+(base+i*step).toFixed(2)+'s"';
+  switch(sc.k){
+  case 'big':return '<div class="v-big"><b>'+sc.v+'</b><span>'+(sc.s||'')+'</span></div>';
+  case 'chain':return '<div class="v-chain">'+sc.i.map((x,i)=>'<div class="v-node a"'+D(i,.5,.8)+'>'+x+'</div>'+(i<sc.i.length-1?'<div class="v-arr a"'+D(i,.9,.8)+'>→</div>':'')).join('')+'</div>';
+  case 'list':case 'check':return '<ul class="v-list'+(sc.k==='check'?' ck':'')+'">'+sc.i.map((x,i)=>'<li class="a"'+D(i,.6,1.1)+'>'+x+'</li>').join('')+'</ul>';
+  case 'vs':return '<div class="v-vs"><div class="a" style="--d:.5s"><b>'+sc.a[0]+'</b>'+sc.a.slice(1).map(x=>'<span>'+x+'</span>').join('')+'</div><div class="a" style="--d:2.2s"><b>'+sc.b[0]+'</b>'+sc.b.slice(1).map(x=>'<span>'+x+'</span>').join('')+'</div></div>';
+  case 'drone':return '<svg class="v-svg" viewBox="0 0 320 220"><g stroke="#F3F2EC" stroke-width="6" stroke-linecap="round"><line x1="80" y1="50" x2="240" y2="170"/><line x1="240" y1="50" x2="80" y2="170"/></g><rect x="130" y="85" width="60" height="50" rx="8" fill="#F07F1E"/><text x="160" y="115" fill="#141414" font-size="12" font-weight="700" text-anchor="middle" font-family="Inter">FC + ESC</text>'+[[80,50,0],[240,50,1],[80,170,1],[240,170,0]].map(([x,y,r])=>'<g><circle cx="'+x+'" cy="'+y+'" r="34" fill="none" stroke="#F07F1E" stroke-width="3"/><path class="spin'+(r?' r':'')+'" d="M'+(x-28)+' '+y+'h56" stroke="#F3F2EC" stroke-width="5" stroke-linecap="round" opacity=".8"/></g>').join('')+'<text x="160" y="22" fill="#b9b6ad" font-size="13" text-anchor="middle" font-family="Inter">НІС</text></svg>';
+  case 'sticks':return '<svg class="v-svg" viewBox="0 0 320 175"><g fill="#232129" stroke="#3a3a3a" stroke-width="2"><rect x="20" y="20" width="120" height="120" rx="16"/><rect x="180" y="20" width="120" height="120" rx="16"/></g><g stroke="#F07F1E" stroke-width="3" stroke-linecap="round"><line x1="80" y1="38" x2="80" y2="122"/><line x1="38" y1="80" x2="122" y2="80"/><line x1="240" y1="38" x2="240" y2="122"/><line x1="198" y1="80" x2="282" y2="80"/></g><circle class="kl" cx="80" cy="80" r="12" fill="#F3F2EC"/><circle class="kr" cx="240" cy="80" r="12" fill="#F3F2EC"/><g fill="#F3F2EC" font-size="12" font-weight="700" font-family="Inter" text-anchor="middle"><text x="80" y="162">Газ · рискання</text><text x="240" y="162">Тангаж · крен</text></g></svg>';
+  case 'gate':return '<svg class="v-svg" viewBox="0 0 400 250"><g fill="none" stroke="#F07F1E"><rect class="a" style="--d:.3s" x="10" y="10" width="380" height="230" stroke-width="14" stroke-opacity=".35"/><rect class="a g-next" style="--d:.9s" x="190" y="70" width="120" height="90" stroke-width="7"/><rect class="a" style="--d:1.4s" x="128" y="96" width="40" height="30" stroke-width="3" stroke-opacity=".6"/></g><g font-family="Inter" font-weight="700" font-size="14" fill="#F3F2EC"><text class="a" style="--d:2s" x="250" y="185" text-anchor="middle">сюди дивишся</text><text class="a" style="--d:2.6s" x="34" y="225">ці вже пізно</text><text class="a" style="--d:3.2s" x="148" y="88" text-anchor="middle" fill="#b9b6ad" font-size="12">далі</text></g></svg>';
+  case 'osd':return '<div class="v-osd">'+[['16.2V','left:4%;top:5%',.6],['0:37','right:4%;top:5%',1.6],['LQ 100','right:4%;top:15%',2.6],['ANGLE','left:4%;bottom:6%',3.6],['ВИС 3.4','right:4%;bottom:6%',4.4],['LAND NOW','left:50%;top:44%;transform:translateX(-50%)',5.4]].map(([t,p,d],i)=>'<span class="a'+(i===5?' lw':'')+'" style="'+p+';--d:'+d+'s">'+t+'</span>').join('')+'</div>';
+  }return '';
+}
+let vi=0,vs=0,vt=0,vPaused=false,vRaf=0,vLast=0,vDone=false;
+const vDur=i=>VID[i].reduce((a,x)=>a+x.d,0),fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function vScene(n){vs=n;vt=VID[vi].slice(0,n).reduce((a,x)=>a+x.d,0);const sc=VID[vi][n];vDone=false;
+  $('stage').innerHTML='<div class="scene">'+(sc.h?'<div class="vh">'+sc.h+'</div>':'')+'<div class="vart">'+art(sc)+'</div><div class="vcap" style="--cd:'+(sc.k==='big'?1.4:Math.min(3,sc.d*.3)).toFixed(1)+'s">'+sc.c+'</div></div>';}
+function vOpen(i){vi=i;$('video').hidden=false;$('vNum').textContent='';const b=document.createElement('b');b.textContent=LESSONS[i].t;$('vNum').append('Відеоурок '+(i+1),b);vScene(0);vSetPause(false);vLast=performance.now();cancelAnimationFrame(vRaf);vRaf=requestAnimationFrame(vTick);}
+function vTick(t){const dt=(t-vLast)/1000;vLast=t;if(!vPaused&&!vDone){vt+=dt;const start=VID[vi].slice(0,vs).reduce((a,x)=>a+x.d,0);
+  if(vt>=start+VID[vi][vs].d){if(vs<VID[vi].length-1)vScene(vs+1);else{vt=vDur(vi);vEnd();}}}
+  const T=vDur(vi);$('vProg').style.width=(Math.min(vt,T)/T*100)+'%';$('vTime').textContent=fmt(Math.min(vt,T))+' / '+fmt(T);
+  if(!$('video').hidden)vRaf=requestAnimationFrame(vTick);}
+function vEnd(){vDone=true;$('vPlay').textContent='↻';const e=document.createElement('div');e.className='vend';e.innerHTML='<b>Урок переглянуто</b><p>Тепер перевір себе в тесті.</p><div class="row"><button class="btn" type="button" data-a="q">До тесту</button><button class="ghost" type="button" data-a="r">Ще раз</button></div>';
+  e.onclick=ev=>{const a=ev.target.dataset&&ev.target.dataset.a;if(a==='q'){vClose();const q=$('lQuiz');q.scrollIntoView({block:'start'});}else if(a==='r')vOpen(vi);};$('stage').appendChild(e);}
+function vSetPause(p){vPaused=p;document.querySelectorAll('#stage svg').forEach(v=>{try{p?v.pauseAnimations():v.unpauseAnimations()}catch(e){}});$('stage').classList.toggle('paused',p);$('vPlay').textContent=p?'▶':'❚❚';$('vPlay').setAttribute('aria-label',p?'Відтворити':'Пауза');}
+function vClose(){$('video').hidden=true;cancelAnimationFrame(vRaf);}
+$('vPlay').onclick=()=>{if(vDone){vOpen(vi);return;}vSetPause(!vPaused);};
+$('vNext').onclick=()=>{if(vs<VID[vi].length-1){vScene(vs+1);}else{vt=vDur(vi);vEnd();}};
+$('vPrev').onclick=()=>{vScene(Math.max(0,vDone?vs:vs-1));};
+$('vClose').onclick=vClose;
+$('stage').onclick=e=>{if(e.target.closest('.vend'))return;$('vPlay').click();};
+$('lVid').onclick=()=>vOpen(cur);
+addEventListener('keydown',e=>{if($('video').hidden)return;if(e.key===' '){e.preventDefault();$('vPlay').click();}else if(e.key==='ArrowRight')$('vNext').click();else if(e.key==='ArrowLeft')$('vPrev').click();else if(e.key==='Escape')vClose();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('video').hidden)vSetPause(true);});
+
+let EX=null;
+function order(n){const o=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}return o;}
+function startExam(){const all=[];LESSONS.forEach((l,li)=>l.q.forEach(q=>all.push(Object.assign({li},q))));
+  for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]];}
+  EX={q:all.slice(0,20),i:0,ok:0};$('lList').hidden=true;$('lView').hidden=true;$('lExam').hidden=false;exShow();}
+function exShow(){const box=$('exBox');box.textContent='';const n=EX.q.length;$('exMeter').style.width=(EX.i/n*100)+'%';
+  $('learn').querySelector('.card').scrollTop=0;
+  if(EX.i>=n){const pass=EX.ok>=16;if(EX.ok>(prog.exam||0)){prog.exam=EX.ok;saveProg();}
+    $('exNum').textContent='Результат';const r=document.createElement('div');r.className='v-big exr';const b=document.createElement('b');b.textContent=EX.ok+'/'+n;const sp=document.createElement('span');sp.textContent=pass?'Іспит складено! Ти знаєш теорію.':'Поки не складено: треба 16 з 20. Повтори уроки, де помилився.';r.append(b,sp);box.appendChild(r);
+    const row=document.createElement('div');row.className='row';const a=document.createElement('button');a.className='btn';a.type='button';a.textContent='Скласти ще раз';a.onclick=startExam;row.appendChild(a);box.appendChild(row);beep(pass?880:220,.3,.05);return;}
+  const q=EX.q[EX.i];$('exNum').textContent='Питання '+(EX.i+1)+' з '+n+' · урок '+(q.li+1)+' · правильно '+EX.ok;
+  const wrap=document.createElement('div');wrap.className='qq exq';const p=document.createElement('p');p.textContent=q.q;wrap.appendChild(p);
+  const a=document.createElement('div');a.className='qa';const why=document.createElement('p');why.className='why';why.hidden=true;
+  const nx=document.createElement('button');nx.className='btn';nx.type='button';nx.textContent=EX.i<n-1?'Далі':'Результат';nx.hidden=true;nx.onclick=()=>{EX.i++;exShow();};
+  order(q.a.length).forEach(ai=>{const t=q.a[ai];const b=document.createElement('button');b.type='button';b.textContent=t;if(ai===q.c)b.dataset.c='1';b.onclick=()=>{for(const x of a.children)x.disabled=true;
+    if(ai===q.c){b.className='right';EX.ok++;why.textContent='Правильно. '+q.w;}else{b.className='wrong';a.querySelector('[data-c="1"]').className='right';why.textContent='Ні. '+q.w;}
+    why.hidden=false;nx.hidden=false;nx.focus();};a.appendChild(b);});
+  wrap.append(a,why,nx);box.appendChild(wrap);}
+$('exBtn').onclick=startExam;$('exQuit').onclick=showList;
+}
+</script>
+
+</body></html>
