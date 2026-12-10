@@ -107,7 +107,7 @@ body.touch #where{display:none}
 <button class="big" id="next">Наступна</button><button class="big alt" id="again">Ще раз</button><button class="big alt" id="toMenu">Меню</button>
 </div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -123,7 +123,7 @@ let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const pairs=(a,o=0)=>{const r=[];for(let i=o;i+1<a.length;i+=2)r.push([a[i],a[i+1]]);return r};
 
-fetch('data.json').then(r=>r.json()).then(init).catch(e=>{$('src').textContent='Карта не завантажилась. Перевір інтернет і онови сторінку.';console.error(e)});
+fetch('data.json').then(r=>r.json()).then(D=>{try{init(D)}catch(e){console.error(e);$('src').textContent=/WebGL/i.test(String(e))?'Цей пристрій або браузер не підтримує 3D-графіку (WebGL). Спробуй інший браузер.':'Помилка запуску гри: '+e.message}}).catch(e=>{$('src').textContent='Карта не завантажилась. Перевір інтернет і онови сторінку.';console.error(e)});
 
 function init(D){
 const [HX,HZ]=D.half,X0=-HX,X1=HX,Z0=-HZ,Z1=HZ;
